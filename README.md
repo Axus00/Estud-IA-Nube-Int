@@ -41,6 +41,7 @@ clases/
 .github/workflows/     los workflows de GitHub Actions (Clase 4 en adelante)
 proyectos/             proyectos de práctica para quien no tiene uno propio
 .devcontainer/         entorno de GitHub Codespaces para todo el curso (Docker y Terraform)
+docs/                  guías de apoyo (Codespaces)
 ```
 
 Cada carpeta de clase es **completa y funciona sola**: si te atrasas o faltaste, entra a la carpeta de la clase y arranca desde ahí. El laboratorio de una clase parte del de la anterior y le agrega una capa (contenedor, integración continua, despliegue, infraestructura como código, red y observación).
@@ -57,7 +58,7 @@ cd estudia-nube/clases/clase-03/villa-nube
 
 3. Para recibir las carpetas de las clases siguientes, en la carpeta `estudia-nube` escribe `git pull`.
 
-**¿No puedes instalar Docker?** En esta página de GitHub: botón **Code** → **Codespaces** → **Create codespace on main**. Se abre un editor en el navegador que ya trae Docker; en su terminal escribe `cd clases/clase-03/villa-nube`.
+**¿No puedes instalar Docker?** Usa GitHub Codespaces: un editor en el navegador que ya trae Docker y Terraform. Haz primero tu **fork** y crea el codespace desde él, con máquina de 2 núcleos. Paso a paso en la [guía de Codespaces](docs/guia-codespaces.md).
 
 ## El caso: Villa Nube
 

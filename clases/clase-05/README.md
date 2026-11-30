@@ -28,7 +28,7 @@ Hoy la infraestructura se **describe en archivos**. Terraform lee esos archivos,
 | Windows | En PowerShell: `winget install Hashicorp.Terraform`. Cierra y vuelve a abrir la terminal (usa Git Bash para la clase) |
 | macOS | `brew tap hashicorp/tap` y luego `brew install hashicorp/tap/terraform` |
 | Linux | Sigue la guía oficial: developer.hashicorp.com/terraform/install |
-| No puedo instalar nada | Usa **Codespaces**: en el repositorio del curso, **Code** → **Codespaces** → **Create codespace on main**. Ya trae Docker y Terraform. Si ya tenías un codespace creado antes de hoy, crea uno nuevo |
+| No puedo instalar nada | Usa **Codespaces**: en el repositorio del curso, **Code** → **Codespaces** → **Create codespace on main**. Ya trae Docker y Terraform. Si ya tenías un codespace creado antes de hoy, reconstrúyelo o crea uno nuevo. Ver [guía de Codespaces](../../docs/guia-codespaces.md) |
 
 **Las 9 palabras de hoy**
 
@@ -65,7 +65,7 @@ Hoy la infraestructura se **describe en archivos**. Terraform lee esos archivos,
 | `infra-local/proyectos/` | Un archivo por proyecto: lo que define al servicio |
 | `infra-local/entornos/` | Un archivo por entorno: lo que cambia entre desarrollo y pruebas |
 | `ejercicios/` | Planes guardados, la plantilla para completar, un estado de ejemplo y el código de la IA |
-| `aws-opcional/` | Lo mismo en AWS, solo para quien tiene cuenta |
+| `aws-opcional/` | Lo mismo en AWS: aplicar requiere cuenta; el plan se puede simular sin cuenta (`sin-cuenta/`) |
 | `adr/` | Plantilla y ejemplo de registro de decisiones |
 
 ## Ejercicio 1 · ¿Qué sigues haciendo a mano?
@@ -393,7 +393,16 @@ Lo que todavía NO está como código: [por ejemplo: la base de datos, la red, l
 
 **Paso 6 · Destruye** tu entorno al terminar: `terraform destroy` con los mismos dos archivos.
 
-**¿Tienes cuenta de AWS?** (opcional) En `aws-opcional/` está el mismo flujo para un bucket S3 privado, cifrado y con versiones. Lee su `README.md` **antes** de aplicar, y destruye al terminar. Si no tienes cuenta, lee el plan guardado `ejercicios/planes/aws-crear-bucket.txt`: es lo que verías.
+**¿Tienes cuenta de AWS?** (opcional) En `aws-opcional/` está el mismo flujo para un bucket S3 privado, cifrado y con versiones. Lee su `README.md` **antes** de aplicar, y destruye al terminar. Si no tienes cuenta, haz el reto de abajo.
+
+**Reto opcional · Plan de AWS sin cuenta.** Terraform puede calcular qué crearía en AWS sin conectarse, con llaves falsas que no comprueba. En la terminal:
+
+```bash
+cd aws-opcional                  # desde clases/clase-05
+bash sin-cuenta/plan-sin-cuenta.sh tu-usuario-de-github pruebas
+```
+
+Debes ver `Plan: 4 to add, 0 to change, 0 to destroy` (queda guardado en `plan-sin-cuenta.txt`). Responde: ¿qué protege cada uno de los 4 recursos? ¿Qué valores salen como `(known after apply)` y por qué? ¿Qué cambia si usas `desarrollo`? ¿Por qué `apply` fallaría? El pipeline de la clase corre este mismo plan en cada cambio. Detalles en `aws-opcional/README.md`.
 
 **El pipeline también revisa Terraform.** En tu fork, pestaña **Actions** → **Clase 5 · Terraform** → **Run workflow**. Ese workflow revisa el formato, valida, publica el plan en el resumen de la ejecución y crea un **entorno efímero**: aplica en la máquina de GitHub, corre las pruebas de la Clase 3 y lo destruye. Es lo que viste en la Clase 4, ahora con infraestructura.
 
