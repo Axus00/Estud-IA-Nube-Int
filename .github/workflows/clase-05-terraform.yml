@@ -1,6 +1,7 @@
 # Clase 5 · Terraform revisado por el pipeline
 # Cada vez que alguien cambia la carpeta clases/clase-05, GitHub:
-#   1. revisa formato y valida los tres proyectos de Terraform (job "revisar")
+#   1. revisa formato, valida los tres proyectos de Terraform y calcula
+#      el plan de AWS con llaves falsas, sin cuenta (job "revisar")
 #   2. calcula el plan del entorno de pruebas y lo muestra en el resumen (job "plan")
 #   3. crea un ENTORNO EFÍMERO: aplica el plan en la máquina del runner,
 #      corre las pruebas de la Clase 3 y lo destruye (job "efimero")
@@ -62,6 +63,14 @@ jobs:
       - name: Validar aws-opcional (sin credenciales, sin crear nada)
         working-directory: clases/clase-05/aws-opcional
         run: terraform init -input=false && terraform validate
+
+      # Reto opcional: el plan de AWS se calcula con llaves falsas, sin cuenta
+      - name: Plan de AWS sin cuenta (reto opcional)
+        working-directory: clases/clase-05/aws-opcional
+        run: |
+          bash sin-cuenta/plan-sin-cuenta.sh pipeline pruebas
+          grep -q "Plan: 4 to add, 0 to change, 0 to destroy" plan-sin-cuenta.txt
+          test ! -f zz_sin_cuenta_override.tf   # el override temporal se borró
 
   # JOB 2 · ¿Qué haría?
   plan:
