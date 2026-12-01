@@ -203,7 +203,7 @@ sed -e 's/kind: ____ /kind: Deployment /' -e 's/replicas: ____ /replicas: 2 /' -
     -e 's/app: ____ /app: villa-nube-practica /' -e 's/villa-nube:____ /villa-nube:1.0.0 /' -e 's/containerPort: ____ /containerPort: 8080 /' \
     -e '0,/path: ____ /s//path: \/listo /' -e '0,/path: ____ /s//path: \/salud /' ejercicios/completa-el-deployment.yaml > /tmp/completo.yaml
 mostrar kubectl apply --dry-run=server -f /tmp/completo.yaml
-comprobar '! grep -q "____" /tmp/completo.yaml && kubectl apply --dry-run=server -f /tmp/completo.yaml >/dev/null' "la solución del ejercicio es válida"
+comprobar '! sed "s/#.*//" /tmp/completo.yaml | grep -q "____" && kubectl apply --dry-run=server -f /tmp/completo.yaml >/dev/null' "la solución del ejercicio es válida"
 mostrar kubectl apply --dry-run=server -f ejercicios/completa-el-deployment.yaml
 nota "(el archivo sin completar debe fallar)"
 
