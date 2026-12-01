@@ -1,43 +1,32 @@
-# Villa Nube · laboratorio de la Clase 4 · Integración continua
+# Villa Nube · laboratorio de la Clase 6 · Actualización, salud y reversión
 
-La misma API de Trámites de la Clase 3, ahora con un **workflow de GitHub Actions**
-que la prueba sola cada vez que alguien la cambia.
+La misma API de Trámites de las clases 3 y 4, con dos cambios pequeños para practicar en Kubernetes:
 
-El workflow está en la raíz del repositorio:
-[`.github/workflows/clase-04-villa-nube.yml`](../../../.github/workflows/clase-04-villa-nube.yml).
-Tiene dos jobs:
+- **Cuatro versiones desde el mismo código.** Cada imagen se construye con un `ESCENARIO` fijo, igual que `APP_VERSION`. Así hay versiones que funcionan y versiones que fallan a propósito, sin que tengas que programar nada.
+- **Cada respuesta dice qué versión la atendió** (cabecera `X-Version`), y `/salud` dice además qué **pod** respondió. Con eso, `scripts/observar.sh` muestra en vivo quién atiende durante una actualización.
 
-| Job | Qué hace | Cuándo corre |
+| Versión | ESCENARIO | Qué pasa |
 | --- | --- | --- |
-| Pruebas del código | Instala Python y las librerías, y corre `pytest -v` | En cada cambio dentro de esta carpeta |
-| Imagen y prueba de humo | Construye la imagen, la enciende y corre `scripts/verificar.sh` (las pruebas de la Clase 3) | Solo si el job anterior terminó en verde |
+| `1.0.0` | `estable` | Funciona |
+| `1.1.0` | `falta-config` | Sin la variable `CANAL_ATENCION`, `/listo` responde 503: nunca queda lista |
+| `1.2.0` | `error-oculto` | `/salud` y `/listo` responden 200, pero radicar responde 500 |
+| `2.0.0` | `migracion` | Al arrancar renombra la columna `ciudadano` a `nombre_ciudadano`. Volver a 1.0.0 ya no basta |
 
-## Empezar en 5 minutos (todo en el navegador)
+Las imágenes se construyen **dentro de minikube**, desde `clases/clase-06`:
 
-1. Entra a <https://github.com/dlemusg/Estud-IA-Nube-Int> y pulsa **Fork** → **Create fork**.
-2. En tu fork, abre la pestaña **Actions** y pulsa
-   **I understand my workflows, go ahead and enable them**.
-3. En la lista de la izquierda elige **Clase 4 · Villa Nube CI** → **Run workflow** → **Run workflow**.
-4. Espera el círculo verde ✅. Haz clic en la ejecución, luego en un job, y abre el paso **Correr las pruebas**.
+```bash
+bash scripts/construir-imagenes.sh          # 1.0.0, 1.1.0 y 1.2.0
+bash scripts/construir-imagenes.sh --todas  # además 2.0.0
+```
 
-## Qué hay en esta carpeta
+Por cada versión, el script copia esta carpeta en `.imagenes/villa-nube-<versión>/`, escribe en el Dockerfile su `APP_VERSION` y su `ESCENARIO`, y la construye con `minikube image build -t villa-nube:<versión> <esa carpeta>`. Escribirlos en el Dockerfile, en vez de pasarlos como `--build-arg`, funciona con cualquier motor de contenedores que use minikube.
 
 | Ruta | Para qué |
 | --- | --- |
-| `app/`, `tests/`, `Dockerfile`, `compose.yaml` | Villa Nube, igual que en la Clase 3 |
-| `requirements-dev.txt` | Librerías que solo se usan para probar (pytest) |
-| `scripts/verificar.sh` | Pruebas de aceptación de la Clase 3; el CI las corre contra el contenedor |
-| `scripts/ensayo-ci.sh` | Hace en tu equipo lo mismo que el workflow (necesita Python y Docker) |
-| `ci/plantilla-ci.yml` | Ejercicio 4: workflow con espacios en blanco y banco de palabras |
-| `ci/plantillas/` | Plantillas de CI para tu proyecto: `ci-docker.yml`, `ci-python.yml`, `ci-node.yml` |
-| `ci/logs/` | Ejecuciones guardadas (verde, rojas y una «verde engañosa») para leer sin GitHub |
-| `fallas-ci/` | Cambios pequeños para provocar un rojo y aprender a leer el log |
+| `app/app.py` | La API. Busca `ESCENARIO` para ver cómo se fabrica cada falla |
+| `Dockerfile` | Igual al de la Clase 3, con el `ARG ESCENARIO` al final para que las versiones compartan capas |
+| `scripts/verificar.sh` | Las pruebas de aceptación de la Clase 3: hoy son la **prueba de humo** después de cada actualización |
 
-## Correr las pruebas en tu equipo (opcional)
+> En un proyecto real no existe `ESCENARIO`: las fallas llegan solas. Por eso se prueba después de desplegar.
 
-```bash
-pip install -r app/requirements.txt -r requirements-dev.txt
-pytest -v
-```
-
-Caso ficticio con fines educativos: no uses datos personales reales ni claves de tu trabajo.
+> Material de apoyo generado con asistencia de IA y revisado por el profesor del curso.

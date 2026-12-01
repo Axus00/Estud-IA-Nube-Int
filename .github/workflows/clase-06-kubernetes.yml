@@ -47,7 +47,7 @@ jobs:
     name: Ensayo completo en minikube
     needs: revisar
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     defaults:
       run:
         working-directory: clases/clase-06

@@ -33,9 +33,11 @@ humo()     { URL="$URL" bash villa-nube/scripts/verificar.sh; }
 
 # ---------- 0 · preparar ----------
 paso 00-instalacion "Verificación de la instalación"
+kubectl wait node --all --for=condition=Ready --timeout=180s >/dev/null 2>&1
 mostrar bash scripts/verificar-instalacion.sh
 mostrar bash scripts/construir-imagenes.sh --todas
 comprobar '[ "$(minikube image ls | grep -c "villa-nube:")" -ge 4 ]' "las 4 versiones de villa-nube están en minikube"
+if [ "$fallas" -gt 0 ]; then echo "Sin imágenes no tiene sentido seguir: revisa scripts/construir-imagenes.sh"; exit 1; fi
 kubectl delete -f ejercicios/canary/ -f ejercicios/blue-green/ --ignore-not-found >/dev/null 2>&1
 kubectl delete -f k8s/ --ignore-not-found --wait=true >/dev/null 2>&1
 

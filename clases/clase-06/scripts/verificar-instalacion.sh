@@ -26,6 +26,8 @@ else malo "minikube no está encendido" "Escribe: minikube start --driver=docker
 
 if command -v kubectl >/dev/null 2>&1 && kubectl get nodes 2>/dev/null | grep -q " Ready"; then
   bien "El nodo responde: $(kubectl get nodes --no-headers 2>/dev/null | awk '{print $1, $2, $5}')"
+elif command -v kubectl >/dev/null 2>&1 && kubectl get nodes 2>/dev/null | grep -q "NotReady"; then
+  malo "El nodo todavía está arrancando (NotReady)" "Espera un minuto y vuelve a correr este script"
 else malo "kubectl no ve un nodo Ready" "Revisa el paso 4. Si minikube está encendido: kubectl config use-context minikube"; fi
 
 echo "5 · Las imágenes de Villa Nube dentro de minikube (se crean con scripts/construir-imagenes.sh)"
