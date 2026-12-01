@@ -1,0 +1,36 @@
+# Verificación de la instalación
+$ bash scripts/verificar-instalacion.sh
+1 · Docker
+  ✔ Docker responde (29.4.2)
+2 · minikube
+  ✔ minikube instalado (v1.39.0)
+3 · kubectl
+  ✔ kubectl instalado (Client Version: v1.37.2)
+4 · El clúster
+  ✔ minikube está encendido
+  ✘ kubectl no ve un nodo Ready
+    → Revisa el paso 4. Si minikube está encendido: kubectl config use-context minikube
+5 · Las imágenes de Villa Nube dentro de minikube (se crean con scripts/construir-imagenes.sh)
+  · Aún no hay imágenes (normal antes de la clase). Puedes adelantarlo: bash scripts/construir-imagenes.sh
+
+Resultado: 4 bien, 1 por resolver
+Copia este resultado en el chat del curso si necesitas ayuda.
+$ bash scripts/construir-imagenes.sh --todas
+→ villa-nube:1.0.0  (estable)
+Incorrect Usage: flag provided but not defined: -build-arg
+
+error: flag provided but not defined: -build-arg
+→ villa-nube:1.1.0  (falta-config)
+Incorrect Usage: flag provided but not defined: -build-arg
+
+error: flag provided but not defined: -build-arg
+→ villa-nube:1.2.0  (error-oculto)
+Incorrect Usage: flag provided but not defined: -build-arg
+
+error: flag provided but not defined: -build-arg
+→ villa-nube:2.0.0  (migracion)
+Incorrect Usage: flag provided but not defined: -build-arg
+
+error: flag provided but not defined: -build-arg
+
+Imágenes de Villa Nube en minikube:

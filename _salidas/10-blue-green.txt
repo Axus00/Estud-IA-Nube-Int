@@ -1,0 +1,36 @@
+# Blue-green: cambiar el interruptor del Service
+$ kubectl apply -f ejercicios/blue-green/azul-verde.yaml
+deployment.apps/villa-nube-azul created
+deployment.apps/villa-nube-verde created
+service/villa-nube-bg created
+$ bash scripts/observar.sh http://192.168.49.2:31203 4
+Observando http://192.168.49.2:31203 (salud) · Ctrl+C para terminar
+03:56:06 ✘  sin-respuesta  versión -
+03:56:06 ✘  sin-respuesta  versión -
+03:56:07 ✘  sin-respuesta  versión -
+03:56:07 ✘  sin-respuesta  versión -
+
+Resumen (código · versión · cuántas):
+  sin-respuesta · - · 4
+$ kubectl patch service villa-nube-bg -p {"spec":{"selector":{"app":"villa-nube-bg","color":"verde"}}}
+service/villa-nube-bg patched
+$ bash scripts/observar.sh http://192.168.49.2:31203 4
+Observando http://192.168.49.2:31203 (salud) · Ctrl+C para terminar
+03:56:09 ✘  sin-respuesta  versión -
+03:56:10 ✘  sin-respuesta  versión -
+03:56:10 ✘  sin-respuesta  versión -
+03:56:11 ✘  sin-respuesta  versión -
+
+Resumen (código · versión · cuántas):
+  sin-respuesta · - · 4
+$ kubectl patch service villa-nube-bg -p {"spec":{"selector":{"app":"villa-nube-bg","color":"azul"}}}
+service/villa-nube-bg patched
+$ bash scripts/observar.sh http://192.168.49.2:31203 4
+Observando http://192.168.49.2:31203 (salud) · Ctrl+C para terminar
+03:56:15 ✘  sin-respuesta  versión -
+03:56:15 ✘  sin-respuesta  versión -
+03:56:16 ✘  sin-respuesta  versión -
+03:56:16 ✘  sin-respuesta  versión -
+
+Resumen (código · versión · cuántas):
+  sin-respuesta · - · 4

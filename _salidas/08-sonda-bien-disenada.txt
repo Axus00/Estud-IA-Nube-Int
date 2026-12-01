@@ -1,0 +1,26 @@
+# La base de datos se cae con las sondas correctas
+$ kubectl scale deployment villa-nube-db --replicas=0
+deployment.apps/villa-nube-db scaled
+$ kubectl get pods -l app=villa-nube
+NAME                          READY   STATUS              RESTARTS   AGE
+villa-nube-6cc8b64b4c-ljvcn   0/1     ErrImageNeverPull   0          18m
+villa-nube-6cc8b64b4c-qxbvg   0/1     ErrImageNeverPull   0          18m
+villa-nube-8454758477-b7mdb   0/1     ErrImageNeverPull   0          9m34s
+villa-nube-9697d5664-prjln    0/1     ErrImageNeverPull   0          12m
+$ bash scripts/observar.sh http://192.168.49.2:30580 4
+Observando http://192.168.49.2:30580 (salud) · Ctrl+C para terminar
+03:43:04 ✘  sin-respuesta  versión -
+03:43:05 ✘  sin-respuesta  versión -
+03:43:05 ✘  sin-respuesta  versión -
+03:43:06 ✘  sin-respuesta  versión -
+
+Resumen (código · versión · cuántas):
+  sin-respuesta · - · 4
+$ kubectl scale deployment villa-nube-db --replicas=1
+deployment.apps/villa-nube-db scaled
+$ kubectl get pods -l app=villa-nube
+NAME                          READY   STATUS              RESTARTS   AGE
+villa-nube-6cc8b64b4c-ljvcn   0/1     ErrImageNeverPull   0          21m
+villa-nube-6cc8b64b4c-qxbvg   0/1     ErrImageNeverPull   0          21m
+villa-nube-8454758477-b7mdb   0/1     ErrImageNeverPull   0          12m
+villa-nube-9697d5664-prjln    0/1     ErrImageNeverPull   0          15m

@@ -1,0 +1,13 @@
+# Reto: un despliegue que se revierte solo
+$ env URL=http://192.168.49.2:30827 bash scripts/desplegar-con-reversion.sh 1.2.0
+1 · Versión activa antes del cambio: villa-nube:1.0.0
+2 · Actualizando a villa-nube:1.2.0
+deployment.apps/villa-nube image updated
+Waiting for deployment "villa-nube" rollout to finish: 1 out of 3 new replicas have been updated...
+error: timed out waiting for the condition
+
+✘ DETENER: la actualización no terminó: los pods nuevos no quedaron listos (readiness)
+4 · Revirtiendo a villa-nube:1.0.0
+Warning: resource deployments/villa-nube was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/villa-nube rolled back
+Waiting for deployment "villa-nube" rollout to finish: 1 old replicas are pending termination...

@@ -1,0 +1,27 @@
+# Liveness que pregunta por la base de datos
+$ kubectl patch deployment villa-nube --patch-file ejercicios/sondas/liveness-mal-disenada.yaml
+deployment.apps/villa-nube patched
+$ kubectl rollout status deployment/villa-nube --timeout=120s
+Waiting for deployment "villa-nube" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "villa-nube" rollout to finish: 1 out of 3 new replicas have been updated...
+error: deployment "villa-nube" exceeded its progress deadline
+$ kubectl scale deployment villa-nube-db --replicas=0
+deployment.apps/villa-nube-db scaled
+$ kubectl get pods -l app=villa-nube
+NAME                          READY   STATUS              RESTARTS   AGE
+villa-nube-5445458686-2slhf   0/1     ErrImageNeverPull   0          2m51s
+villa-nube-6cc8b64b4c-ljvcn   0/1     ErrImageNeverPull   0          24m
+villa-nube-8454758477-b7mdb   0/1     ErrImageNeverPull   0          15m
+villa-nube-9697d5664-prjln    0/1     ErrImageNeverPull   0          18m
+$ sh -c kubectl get events --field-selector reason=Killing --sort-by=.lastTimestamp | tail -4
+LAST SEEN   TYPE     REASON    OBJECT                               MESSAGE
+6m42s       Normal   Killing   pod/villa-nube-db-7cd866b694-b87hr   Stopping container postgres
+80s         Normal   Killing   pod/villa-nube-db-7cd866b694-dghmg   Stopping container postgres
+# Reinicios acumulados de la API: 0
+$ kubectl scale deployment villa-nube-db --replicas=1
+deployment.apps/villa-nube-db scaled
+$ kubectl rollout undo deployment/villa-nube
+Warning: resource deployments/villa-nube was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/villa-nube rolled back
+$ kubectl rollout status deployment/villa-nube --timeout=180s
+error: deployment "villa-nube" exceeded its progress deadline

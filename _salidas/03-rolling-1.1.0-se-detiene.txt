@@ -1,0 +1,43 @@
+# 1.1.0 no queda lista (falta CANAL_ATENCION): la actualización se detiene
+$ kubectl set image deployment/villa-nube api=villa-nube:1.1.0
+deployment.apps/villa-nube image updated
+$ kubectl rollout status deployment/villa-nube --timeout=150s
+Waiting for deployment "villa-nube" rollout to finish: 1 out of 3 new replicas have been updated...
+error: deployment "villa-nube" exceeded its progress deadline
+$ kubectl get pods -l app=villa-nube -o wide
+NAME                          READY   STATUS              RESTARTS   AGE     IP           NODE       NOMINATED NODE   READINESS GATES
+villa-nube-6cc8b64b4c-ljvcn   0/1     ErrImageNeverPull   0          7m12s   10.244.0.5   minikube   <none>           <none>
+villa-nube-6cc8b64b4c-qxbvg   0/1     ErrImageNeverPull   0          7m12s   10.244.0.6   minikube   <none>           <none>
+villa-nube-6cc8b64b4c-z8h4v   0/1     ErrImageNeverPull   0          4m38s   10.244.0.7   minikube   <none>           <none>
+villa-nube-9697d5664-prjln    0/1     ErrImageNeverPull   0          91s     10.244.0.8   minikube   <none>           <none>
+# Mientras tanto, ¿qué ven los usuarios?
+$ bash scripts/observar.sh http://192.168.49.2:30580 10
+Observando http://192.168.49.2:30580 (salud) · Ctrl+C para terminar
+03:31:45 ✘  sin-respuesta  versión -
+03:31:45 ✘  sin-respuesta  versión -
+03:31:46 ✘  sin-respuesta  versión -
+03:31:46 ✘  sin-respuesta  versión -
+03:31:47 ✘  sin-respuesta  versión -
+03:31:47 ✘  sin-respuesta  versión -
+03:31:48 ✘  sin-respuesta  versión -
+03:31:48 ✘  sin-respuesta  versión -
+03:31:49 ✘  sin-respuesta  versión -
+03:31:49 ✘  sin-respuesta  versión -
+
+Resumen (código · versión · cuántas):
+  sin-respuesta · - · 10
+$ sh -c kubectl describe pod villa-nube-9697d5664-prjln | sed -n '/Events:/,$p' | tail -8
+Events:
+  Type     Reason             Age               From               Message
+  ----     ------             ----              ----               -------
+  Normal   Scheduled          96s               default-scheduler  Successfully assigned default/villa-nube-9697d5664-prjln to minikube
+  Warning  ErrImageNeverPull  3s (x9 over 95s)  kubelet            spec.containers{api}: Container image "villa-nube:1.1.0" is not present with pull policy of Never
+  Warning  Failed             3s (x9 over 95s)  kubelet            spec.containers{api}: Error: ErrImageNeverPull
+$ kubectl logs villa-nube-9697d5664-prjln --tail=5
+Error from server (BadRequest): container "api" in pod "villa-nube-9697d5664-prjln" is waiting to start: ErrImageNeverPull
+$ kubectl rollout history deployment/villa-nube
+deployment.apps/villa-nube 
+REVISION  CHANGE-CAUSE
+1         1.0.0 · versión estable
+2         1.1.0 · agrega canal de atención
+

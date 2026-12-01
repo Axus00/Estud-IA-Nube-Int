@@ -1,0 +1,30 @@
+# Detener y volver a 1.0.0
+$ kubectl rollout undo deployment/villa-nube
+Warning: resource deployments/villa-nube was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/villa-nube rolled back
+$ kubectl rollout status deployment/villa-nube --timeout=120s
+Waiting for deployment "villa-nube" rollout to finish: 2 out of 3 new replicas have been updated...
+error: deployment "villa-nube" exceeded its progress deadline
+$ humo
+Verificando http://192.168.49.2:30580
+P1 · El servicio está vivo e informa su versión
+cat: /tmp/vn_cuerpo: No such file or directory
+  ✘ /salud → 000 
+P2 · El servicio está listo: su base de datos responde
+cat: /tmp/vn_cuerpo: No such file or directory
+  ✘ /listo → 000 
+P3 · Un ciudadano radica una solicitud y puede consultarla
+sed: can't read /tmp/vn_cuerpo: No such file or directory
+cat: /tmp/vn_cuerpo: No such file or directory
+  ✘ POST /solicitudes → 000 
+P4 · La regla del negocio se cumple: un documento vencido se rechaza
+  ✘ documento vencido → 000 (se esperaba 422)
+
+Resultado: 0 pasaron, 4 fallaron
+$ kubectl rollout history deployment/villa-nube
+deployment.apps/villa-nube 
+REVISION  CHANGE-CAUSE
+2         1.1.0 · agrega canal de atención
+4         1.2.0 · nueva validación de fechas
+5         1.0.0 · versión estable
+

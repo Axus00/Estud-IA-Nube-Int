@@ -1,0 +1,47 @@
+# Villa Nube 1.0.0 con 3 réplicas y su base de datos
+$ kubectl apply -f k8s/01-base-de-datos.yaml
+secret/villa-nube-db created
+persistentvolumeclaim/villa-nube-db-datos created
+deployment.apps/villa-nube-db created
+service/villa-nube-db created
+$ kubectl rollout status deployment/villa-nube-db --timeout=240s
+Waiting for deployment "villa-nube-db" rollout to finish: 0 of 1 updated replicas are available...
+deployment "villa-nube-db" successfully rolled out
+$ kubectl apply -f k8s/02-villa-nube.yaml
+deployment.apps/villa-nube created
+service/villa-nube created
+$ kubectl rollout status deployment/villa-nube --timeout=180s
+Waiting for deployment "villa-nube" rollout to finish: 0 of 3 updated replicas are available...
+error: deployment "villa-nube" exceeded its progress deadline
+$ kubectl get deployments,pods,services -o wide
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS   IMAGES               SELECTOR
+deployment.apps/villa-nube      0/3     3            0           91s    api          villa-nube:1.0.0     app=villa-nube,track=estable
+deployment.apps/villa-nube-db   1/1     1            1           109s   postgres     postgres:16-alpine   app=villa-nube-db
+
+NAME                                 READY   STATUS              RESTARTS   AGE    IP           NODE       NOMINATED NODE   READINESS GATES
+pod/villa-nube-6cc8b64b4c-2lbkg      0/1     ErrImageNeverPull   0          91s    10.244.0.4   minikube   <none>           <none>
+pod/villa-nube-6cc8b64b4c-ljvcn      0/1     ErrImageNeverPull   0          91s    10.244.0.5   minikube   <none>           <none>
+pod/villa-nube-6cc8b64b4c-qxbvg      0/1     ErrImageNeverPull   0          91s    10.244.0.6   minikube   <none>           <none>
+pod/villa-nube-db-7cd866b694-b87hr   1/1     Running             0          109s   10.244.0.3   minikube   <none>           <none>
+
+NAME                    TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE    SELECTOR
+service/kubernetes      ClusterIP   10.96.0.1        <none>        443/TCP        118s   <none>
+service/villa-nube      NodePort    10.104.132.138   <none>        80:30580/TCP   91s    app=villa-nube
+service/villa-nube-db   ClusterIP   10.103.130.27    <none>        5432/TCP       109s   app=villa-nube-db
+# URL del servicio: http://192.168.49.2:30580
+$ humo
+Verificando http://192.168.49.2:30580
+P1 · El servicio está vivo e informa su versión
+cat: /tmp/vn_cuerpo: No such file or directory
+  ✘ /salud → 000 
+P2 · El servicio está listo: su base de datos responde
+cat: /tmp/vn_cuerpo: No such file or directory
+  ✘ /listo → 000 
+P3 · Un ciudadano radica una solicitud y puede consultarla
+sed: can't read /tmp/vn_cuerpo: No such file or directory
+cat: /tmp/vn_cuerpo: No such file or directory
+  ✘ POST /solicitudes → 000 
+P4 · La regla del negocio se cumple: un documento vencido se rechaza
+  ✘ documento vencido → 000 (se esperaba 422)
+
+Resultado: 0 pasaron, 4 fallaron

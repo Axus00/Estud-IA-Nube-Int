@@ -1,0 +1,78 @@
+# Canary de 1.2.0: 1 de cada 4 pods
+$ kubectl apply -f ejercicios/canary/villa-nube-canary.yaml
+deployment.apps/villa-nube-canary created
+$ kubectl rollout status deployment/villa-nube-canary --timeout=120s
+Waiting for deployment "villa-nube-canary" rollout to finish: 0 of 1 updated replicas are available...
+error: timed out waiting for the condition
+$ kubectl get pods -l app=villa-nube -L track
+NAME                                 READY   STATUS              RESTARTS   AGE     TRACK
+villa-nube-6cc8b64b4c-ljvcn          0/1     ErrImageNeverPull   0          15m     estable
+villa-nube-6cc8b64b4c-qxbvg          0/1     ErrImageNeverPull   0          15m     estable
+villa-nube-8454758477-b7mdb          0/1     ErrImageNeverPull   0          6m55s   estable
+villa-nube-9697d5664-prjln           0/1     ErrImageNeverPull   0          10m     estable
+villa-nube-canary-867847c68d-zmkq4   0/1     ErrImageNeverPull   0          2m7s    canary
+$ bash scripts/observar.sh http://192.168.49.2:30580 --radicar 40
+Observando http://192.168.49.2:30580 (radicar) · Ctrl+C para terminar
+03:40:25 ✘  sin-respuesta  versión -
+03:40:25 ✘  sin-respuesta  versión -
+03:40:26 ✘  sin-respuesta  versión -
+03:40:26 ✘  sin-respuesta  versión -
+03:40:27 ✘  sin-respuesta  versión -
+03:40:27 ✘  sin-respuesta  versión -
+03:40:28 ✘  sin-respuesta  versión -
+03:40:28 ✘  sin-respuesta  versión -
+03:40:29 ✘  sin-respuesta  versión -
+03:40:29 ✘  sin-respuesta  versión -
+03:40:30 ✘  sin-respuesta  versión -
+03:40:31 ✘  sin-respuesta  versión -
+03:40:32 ✘  sin-respuesta  versión -
+03:40:34 ✘  sin-respuesta  versión -
+03:40:34 ✘  sin-respuesta  versión -
+03:40:36 ✘  sin-respuesta  versión -
+03:40:36 ✘  sin-respuesta  versión -
+03:40:37 ✘  sin-respuesta  versión -
+03:40:38 ✘  sin-respuesta  versión -
+03:40:39 ✘  sin-respuesta  versión -
+03:40:40 ✘  sin-respuesta  versión -
+03:40:41 ✘  sin-respuesta  versión -
+03:40:42 ✘  sin-respuesta  versión -
+03:40:43 ✘  sin-respuesta  versión -
+03:40:45 ✘  sin-respuesta  versión -
+03:40:45 ✘  sin-respuesta  versión -
+03:40:47 ✘  sin-respuesta  versión -
+03:40:47 ✘  sin-respuesta  versión -
+03:40:48 ✘  sin-respuesta  versión -
+03:40:49 ✘  sin-respuesta  versión -
+03:40:50 ✘  sin-respuesta  versión -
+03:40:51 ✘  sin-respuesta  versión -
+03:40:52 ✘  sin-respuesta  versión -
+03:40:53 ✘  sin-respuesta  versión -
+03:40:54 ✘  sin-respuesta  versión -
+03:40:55 ✘  sin-respuesta  versión -
+03:40:56 ✘  sin-respuesta  versión -
+03:40:58 ✘  sin-respuesta  versión -
+03:40:58 ✘  sin-respuesta  versión -
+03:40:59 ✘  sin-respuesta  versión -
+
+Resumen (código · versión · cuántas):
+  sin-respuesta · - · 40
+# En otra muestra de 60 peticiones, 0 fallaron (versión 1.2.0)
+$ kubectl delete -f ejercicios/canary/villa-nube-canary.yaml
+deployment.apps "villa-nube-canary" deleted from default namespace
+$ bash scripts/observar.sh http://192.168.49.2:30580 --radicar 12
+Observando http://192.168.49.2:30580 (radicar) · Ctrl+C para terminar
+03:42:04 ✘  sin-respuesta  versión -
+03:42:05 ✘  sin-respuesta  versión -
+03:42:05 ✘  sin-respuesta  versión -
+03:42:06 ✘  sin-respuesta  versión -
+03:42:06 ✘  sin-respuesta  versión -
+03:42:07 ✘  sin-respuesta  versión -
+03:42:07 ✘  sin-respuesta  versión -
+03:42:08 ✘  sin-respuesta  versión -
+03:42:08 ✘  sin-respuesta  versión -
+03:42:09 ✘  sin-respuesta  versión -
+03:42:11 ✘  sin-respuesta  versión -
+03:42:11 ✘  sin-respuesta  versión -
+
+Resumen (código · versión · cuántas):
+  sin-respuesta · - · 12

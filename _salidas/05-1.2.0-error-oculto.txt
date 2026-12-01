@@ -1,0 +1,53 @@
+# 1.2.0 queda lista, pero radicar falla
+$ kubectl set image deployment/villa-nube api=villa-nube:1.2.0
+deployment.apps/villa-nube image updated
+$ kubectl rollout status deployment/villa-nube --timeout=150s
+Waiting for deployment "villa-nube" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "villa-nube" rollout to finish: 1 out of 3 new replicas have been updated...
+error: deployment "villa-nube" exceeded its progress deadline
+$ kubectl get pods -l app=villa-nube
+NAME                          READY   STATUS              RESTARTS   AGE
+villa-nube-6cc8b64b4c-ljvcn   0/1     ErrImageNeverPull   0          10m
+villa-nube-6cc8b64b4c-qxbvg   0/1     ErrImageNeverPull   0          10m
+villa-nube-8454758477-b7mdb   0/1     ErrImageNeverPull   0          91s
+villa-nube-9697d5664-prjln    0/1     ErrImageNeverPull   0          4m47s
+$ bash scripts/observar.sh http://192.168.49.2:30580 6
+Observando http://192.168.49.2:30580 (salud) · Ctrl+C para terminar
+03:35:01 ✘  sin-respuesta  versión -
+03:35:01 ✘  sin-respuesta  versión -
+03:35:02 ✘  sin-respuesta  versión -
+03:35:02 ✘  sin-respuesta  versión -
+03:35:03 ✘  sin-respuesta  versión -
+03:35:03 ✘  sin-respuesta  versión -
+
+Resumen (código · versión · cuántas):
+  sin-respuesta · - · 6
+$ bash scripts/observar.sh http://192.168.49.2:30580 --radicar 6
+Observando http://192.168.49.2:30580 (radicar) · Ctrl+C para terminar
+03:35:03 ✘  sin-respuesta  versión -
+03:35:04 ✘  sin-respuesta  versión -
+03:35:04 ✘  sin-respuesta  versión -
+03:35:05 ✘  sin-respuesta  versión -
+03:35:06 ✘  sin-respuesta  versión -
+03:35:07 ✘  sin-respuesta  versión -
+
+Resumen (código · versión · cuántas):
+  sin-respuesta · - · 6
+$ humo
+Verificando http://192.168.49.2:30580
+P1 · El servicio está vivo e informa su versión
+cat: /tmp/vn_cuerpo: No such file or directory
+  ✘ /salud → 000 
+P2 · El servicio está listo: su base de datos responde
+cat: /tmp/vn_cuerpo: No such file or directory
+  ✘ /listo → 000 
+P3 · Un ciudadano radica una solicitud y puede consultarla
+sed: can't read /tmp/vn_cuerpo: No such file or directory
+cat: /tmp/vn_cuerpo: No such file or directory
+  ✘ POST /solicitudes → 000 
+P4 · La regla del negocio se cumple: un documento vencido se rechaza
+  ✘ documento vencido → 000 (se esperaba 422)
+
+Resultado: 0 pasaron, 4 fallaron
+$ sh -c kubectl logs -l app=villa-nube --tail=40 | grep -m1 -B1 TypeError
+Error from server (BadRequest): container "api" in pod "villa-nube-6cc8b64b4c-ljvcn" is waiting to start: ErrImageNeverPull

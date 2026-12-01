@@ -1,0 +1,56 @@
+# 2.0.0 cambia la base de datos; volver a 1.0.0 no la devuelve
+$ kubectl set image deployment/villa-nube api=villa-nube:2.0.0
+deployment.apps/villa-nube image updated
+$ kubectl rollout status deployment/villa-nube --timeout=150s
+Waiting for deployment "villa-nube" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "villa-nube" rollout to finish: 1 out of 3 new replicas have been updated...
+error: deployment "villa-nube" exceeded its progress deadline
+$ humo
+Verificando http://192.168.49.2:30580
+P1 · El servicio está vivo e informa su versión
+cat: /tmp/vn_cuerpo: No such file or directory
+  ✘ /salud → 000 
+P2 · El servicio está listo: su base de datos responde
+cat: /tmp/vn_cuerpo: No such file or directory
+  ✘ /listo → 000 
+P3 · Un ciudadano radica una solicitud y puede consultarla
+sed: can't read /tmp/vn_cuerpo: No such file or directory
+cat: /tmp/vn_cuerpo: No such file or directory
+  ✘ POST /solicitudes → 000 
+P4 · La regla del negocio se cumple: un documento vencido se rechaza
+  ✘ documento vencido → 000 (se esperaba 422)
+
+Resultado: 0 pasaron, 4 fallaron
+$ sh -c kubectl logs -l app=villa-nube --tail=50 | grep -m1 MIGRACION
+Error from server (BadRequest): container "api" in pod "villa-nube-5445458686-2slhf" is waiting to start: ErrImageNeverPull
+$ kubectl rollout undo deployment/villa-nube
+Warning: resource deployments/villa-nube was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/villa-nube rolled back
+$ kubectl rollout status deployment/villa-nube --timeout=150s
+Waiting for deployment "villa-nube" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "villa-nube" rollout to finish: 1 out of 3 new replicas have been updated...
+error: deployment "villa-nube" exceeded its progress deadline
+$ kubectl get pods -l app=villa-nube
+NAME                          READY   STATUS              RESTARTS   AGE
+villa-nube-5445458686-2slhf   0/1     ErrImageNeverPull   0          13m
+villa-nube-6cc8b64b4c-lsf6k   0/1     ErrImageNeverPull   0          91s
+villa-nube-8454758477-b7mdb   0/1     ErrImageNeverPull   0          26m
+villa-nube-c775d958b-srqtg    0/1     ErrImageNeverPull   0          3m32s
+$ humo
+Verificando http://192.168.49.2:30580
+P1 · El servicio está vivo e informa su versión
+cat: /tmp/vn_cuerpo: No such file or directory
+  ✘ /salud → 000 
+P2 · El servicio está listo: su base de datos responde
+cat: /tmp/vn_cuerpo: No such file or directory
+  ✘ /listo → 000 
+P3 · Un ciudadano radica una solicitud y puede consultarla
+sed: can't read /tmp/vn_cuerpo: No such file or directory
+cat: /tmp/vn_cuerpo: No such file or directory
+  ✘ POST /solicitudes → 000 
+P4 · La regla del negocio se cumple: un documento vencido se rechaza
+  ✘ documento vencido → 000 (se esperaba 422)
+
+Resultado: 0 pasaron, 4 fallaron
+$ sh -c kubectl logs -l app=villa-nube --tail=60 | grep -m1 -i 'column'
+Error from server (BadRequest): container "api" in pod "villa-nube-8454758477-b7mdb" is waiting to start: ErrImageNeverPull
