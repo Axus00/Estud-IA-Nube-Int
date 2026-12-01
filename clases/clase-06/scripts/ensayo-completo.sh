@@ -13,13 +13,14 @@ cd "$(dirname "$0")/.."
 SALIDAS=ejercicios/salidas
 mkdir -p "$SALIDAS"
 fallas=0
+echo "# Resumen del ensayo completo · $(date -u +%Y-%m-%d)" > "$SALIDAS/resumen.txt"
 
 # ---------- ayudas ----------
 archivo=""
 paso()     { archivo="$SALIDAS/$1.txt"; : > "$archivo"; echo; echo "=================== $1 · $2"; echo "# $2" >> "$archivo"; }
 mostrar()  { echo "\$ $*" | tee -a "$archivo"; "$@" 2>&1 | tee -a "$archivo"; return "${PIPESTATUS[0]}"; }
 nota()     { echo "# $*" | tee -a "$archivo"; }
-comprobar(){ if eval "$1"; then echo "  ✔ $2"; else echo "  ✘ $2"; fallas=$((fallas+1)); fi; }
+comprobar(){ if eval "$1"; then echo "  ✔ $2" | tee -a "$SALIDAS/resumen.txt"; else echo "  ✘ $2" | tee -a "$SALIDAS/resumen.txt"; fallas=$((fallas+1)); fi; }
 imagen()   { kubectl get deployment "${1:-villa-nube}" -o jsonpath='{.spec.template.spec.containers[0].image}'; }
 listos()   { kubectl get deployment "${1:-villa-nube}" -o jsonpath='{.status.readyReplicas}'; }
 reinicios(){ kubectl get pods -l app=villa-nube,track=estable -o jsonpath='{range .items[*]}{.status.containerStatuses[0].restartCount}{"\n"}{end}' | awk '{s+=$1} END {print s+0}'; }
@@ -97,7 +98,7 @@ mostrar bash scripts/observar.sh "$URL" --radicar 6
 mostrar humo
 humo_estado=$?
 pod=$(kubectl get pods -l app=villa-nube -o jsonpath='{.items[0].metadata.name}')
-mostrar sh -c "kubectl logs -l app=villa-nube --tail=40 | grep -m1 -B1 TypeError"
+mostrar sh -c "kubectl logs -l app=villa-nube --tail=100 | grep -B3 -m1 TypeError"
 comprobar '[ "$estado" -eq 0 ]' "la actualización a 1.2.0 termina «con éxito»"
 comprobar '[ "$humo_estado" -ne 0 ]' "la prueba de humo detecta el error"
 comprobar 'bash scripts/observar.sh "$URL" --radicar 4 | grep -q "500 · 1.2.0 · 4"' "radicar responde 500 en 1.2.0"
@@ -223,5 +224,5 @@ mostrar kubectl get deployments
 for p in mercado-raices bici-barrio biblioteca-barrio; do kubectl delete -f "proyectos/$p.yaml" >/dev/null; done
 
 echo
-if [ "$fallas" -eq 0 ]; then echo "ENSAYO COMPLETO: todo se comportó como dice la guía."; else echo "ENSAYO CON $fallas COMPROBACIONES FALLIDAS"; fi
+if [ "$fallas" -eq 0 ]; then echo "ENSAYO COMPLETO: todo se comportó como dice la guía." | tee -a "$SALIDAS/resumen.txt"; else echo "ENSAYO CON $fallas COMPROBACIONES FALLIDAS" | tee -a "$SALIDAS/resumen.txt"; fi
 [ "$fallas" -eq 0 ]

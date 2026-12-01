@@ -175,9 +175,7 @@ kubectl get pods
 
 Responde: ¿por qué Kubernetes creó otro? ______________________ (pista: ¿cuántas réplicas pediste?)
 
-> **Para verlo con dibujos:** en otra terminal, `minikube dashboard`. Se abre una página con tus Deployments y pods. Es opcional.
->
-> **Sin minikube:** lee `ejercicios/salidas/01-despliegue-inicial.txt` y `02-autorreparacion.txt`.
+> **Para verlo con dibujos:** en otra terminal, `minikube dashboard`. Es opcional. **Sin minikube:** lee `ejercicios/salidas/01-despliegue-inicial.txt` y `02-autorreparacion.txt`.
 
 ## Ejercicio 3 · Predice antes de ver: la versión 1.1.0
 
@@ -226,6 +224,8 @@ kubectl rollout status deployment/villa-nube
 kubectl rollout history deployment/villa-nube
 ```
 
+Si `undo` muestra un `Warning` sobre `last-applied-configuration`, es normal: avisa que el archivo y el clúster ya no dicen lo mismo (ver los retos).
+
 - [ ] Durante todo el ejercicio, `observar.sh` mostró solo `200 · 1.0.0`.
 - [ ] Después del `undo`, quedan 3 pods de 1.0.0 en `1/1`.
 
@@ -267,12 +267,12 @@ bash villa-nube/scripts/verificar.sh        # la prueba de humo completa
 **Busquen la causa en los registros:**
 
 ```bash
-kubectl logs -l app=villa-nube --tail=30
+kubectl logs -l app=villa-nube --tail=100 | grep -B3 TypeError
 ```
 
 ¿Qué línea explica el error? ______________________
 
-**Decidan con la regla del equipo** y reviertan:
+**Decidan con la regla del equipo** (si la actualización no terminó o la operación del usuario falla: detener y revertir) y reviertan:
 
 ![Continuar, detener o revertir](img/decision.png)
 
@@ -454,7 +454,7 @@ bash scripts/observar.sh $URL --radicar 10
 
 **Parte B · Revertir sin humanos (10 minutos)**
 
-*El caso real.* El 19 de julio de 2024, CrowdStrike publicó una actualización de **configuración** (no de código) para su sensor de Windows. Llegó a todos los equipos a la vez y más de 8 millones de computadores quedaron reiniciándose en bucle: aeropuertos, bancos y hospitales. Entre sus correcciones, la empresa anunció despliegues por etapas que empiezan con un **canary** y se amplían solo si no hay problemas.
+*El caso real.* El 19 de julio de 2024, CrowdStrike publicó una actualización de **configuración** (no de código) para su sensor de Windows. Llegó a todos los equipos a la vez y más de 8 millones de computadores quedaron reiniciándose en bucle: aeropuertos, bancos y hospitales. Entre sus correcciones, la empresa anunció despliegues por etapas que empiezan con un **canary** y se amplían solo si no hay problemas ([análisis de causa raíz de CrowdStrike](https://www.crowdstrike.com/en-us/blog/channel-file-291-rca-available/)).
 
 En tu grupo: ¿qué del ejercicio 8 habría reducido el daño? ¿Por qué una actualización «de configuración» también necesita canary? ______________________
 
