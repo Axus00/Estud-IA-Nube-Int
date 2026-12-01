@@ -1,0 +1,65 @@
+# 1.2.0 queda lista, pero radicar falla
+$ kubectl set image deployment/villa-nube api=villa-nube:1.2.0
+deployment.apps/villa-nube image updated
+$ kubectl rollout status deployment/villa-nube --timeout=150s
+Waiting for deployment "villa-nube" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "villa-nube" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "villa-nube" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "villa-nube" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "villa-nube" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "villa-nube" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "villa-nube" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "villa-nube" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "villa-nube" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "villa-nube" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "villa-nube" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "villa-nube" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "villa-nube" rollout to finish: 1 old replicas are pending termination...
+deployment "villa-nube" successfully rolled out
+$ kubectl get pods -l app=villa-nube
+NAME                          READY   STATUS        RESTARTS   AGE
+villa-nube-6cc8b64b4c-l6pnk   1/1     Terminating   0          2m11s
+villa-nube-8454758477-h2gpk   1/1     Running       0          12s
+villa-nube-8454758477-k6z2w   1/1     Running       0          18s
+villa-nube-8454758477-xdxlf   1/1     Running       0          6s
+$ bash scripts/observar.sh http://192.168.49.2:30378 6
+Observando http://192.168.49.2:30378 (salud) · Ctrl+C para terminar
+04:08:54 ✔  200            versión 1.2.0
+04:08:54 ✔  200            versión 1.2.0
+04:08:55 ✔  200            versión 1.2.0
+04:08:55 ✔  200            versión 1.2.0
+04:08:56 ✔  200            versión 1.2.0
+04:08:56 ✔  200            versión 1.2.0
+
+Resumen (código · versión · cuántas):
+  200 · 1.2.0 · 6
+$ bash scripts/observar.sh http://192.168.49.2:30378 --radicar 6
+Observando http://192.168.49.2:30378 (radicar) · Ctrl+C para terminar
+04:08:56 ✘  500            versión 1.2.0
+04:08:57 ✘  500            versión 1.2.0
+04:08:57 ✘  500            versión 1.2.0
+04:08:58 ✘  500            versión 1.2.0
+04:08:58 ✘  500            versión 1.2.0
+04:08:59 ✘  500            versión 1.2.0
+
+Resumen (código · versión · cuántas):
+  500 · 1.2.0 · 6
+$ humo
+Verificando http://192.168.49.2:30378
+P1 · El servicio está vivo e informa su versión
+  ✔ /salud → 200 {"estado":"ok","pod":"villa-nube-8454758477-h2gpk","version":"1.2.0"}
+P2 · El servicio está listo: su base de datos responde
+  ✔ /listo → 200 {"base_de_datos":"postgresql","estado":"listo","version":"1.2.0"}
+P3 · Un ciudadano radica una solicitud y puede consultarla
+  ✘ POST /solicitudes → 500 <!doctype html>
+<html lang=en>
+<title>500 Internal Server Error</title>
+<h1>Internal Server Error</h1>
+<p>The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.</p>
+P4 · La regla del negocio se cumple: un documento vencido se rechaza
+  ✘ documento vencido → 500 (se esperaba 422)
+
+Resultado: 2 pasaron, 2 fallaron
+$ sh -c kubectl logs -l app=villa-nube --tail=40 | grep -m1 -B1 TypeError
+                  ~~~~~~~~~~~~~^~~~~~~~~~~
+TypeError: unsupported operand type(s) for -: 'datetime.date' and 'str'

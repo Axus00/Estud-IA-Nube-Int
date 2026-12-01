@@ -1,0 +1,48 @@
+# Villa Nube 1.0.0 con 3 réplicas y su base de datos
+$ kubectl apply -f k8s/01-base-de-datos.yaml
+secret/villa-nube-db created
+persistentvolumeclaim/villa-nube-db-datos created
+deployment.apps/villa-nube-db created
+service/villa-nube-db created
+$ kubectl rollout status deployment/villa-nube-db --timeout=240s
+Waiting for deployment "villa-nube-db" rollout to finish: 0 of 1 updated replicas are available...
+deployment "villa-nube-db" successfully rolled out
+$ kubectl apply -f k8s/02-villa-nube.yaml
+deployment.apps/villa-nube created
+service/villa-nube created
+$ kubectl rollout status deployment/villa-nube --timeout=180s
+Waiting for deployment "villa-nube" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "villa-nube" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "villa-nube" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "villa-nube" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "villa-nube" rollout to finish: 2 of 3 updated replicas are available...
+deployment "villa-nube" successfully rolled out
+$ kubectl get deployments,pods,services -o wide
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES               SELECTOR
+deployment.apps/villa-nube      3/3     3            3           8s    api          villa-nube:1.0.0     app=villa-nube,track=estable
+deployment.apps/villa-nube-db   1/1     1            1           14s   postgres     postgres:16-alpine   app=villa-nube-db
+
+NAME                                 READY   STATUS    RESTARTS   AGE   IP           NODE       NOMINATED NODE   READINESS GATES
+pod/villa-nube-6cc8b64b4c-95pgz      1/1     Running   0          8s    10.244.0.4   minikube   <none>           <none>
+pod/villa-nube-6cc8b64b4c-vj99d      1/1     Running   0          8s    10.244.0.6   minikube   <none>           <none>
+pod/villa-nube-6cc8b64b4c-zcxsm      1/1     Running   0          8s    10.244.0.5   minikube   <none>           <none>
+pod/villa-nube-db-7cd866b694-nv452   1/1     Running   0          14s   10.244.0.3   minikube   <none>           <none>
+
+NAME                    TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/kubernetes      ClusterIP   10.96.0.1        <none>        443/TCP        45s   <none>
+service/villa-nube      NodePort    10.104.103.214   <none>        80:30378/TCP   8s    app=villa-nube
+service/villa-nube-db   ClusterIP   10.104.38.122    <none>        5432/TCP       14s   app=villa-nube-db
+# URL del servicio: http://192.168.49.2:30378
+$ humo
+Verificando http://192.168.49.2:30378
+P1 · El servicio está vivo e informa su versión
+  ✔ /salud → 200 {"estado":"ok","pod":"villa-nube-6cc8b64b4c-vj99d","version":"1.0.0"}
+P2 · El servicio está listo: su base de datos responde
+  ✔ /listo → 200 {"base_de_datos":"postgresql","estado":"listo","version":"1.0.0"}
+P3 · Un ciudadano radica una solicitud y puede consultarla
+  ✔ POST /solicitudes → 201 (id fa89bde5-3b0f-4062-b9d0-db297ad6dbd1)
+  ✔ GET /solicitudes/fa89bde5-3b0f-4062-b9d0-db297ad6dbd1 → 200
+P4 · La regla del negocio se cumple: un documento vencido se rechaza
+  ✔ documento vencido → 422
+
+Resultado: 5 pasaron, 0 fallaron
