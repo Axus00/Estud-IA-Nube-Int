@@ -17,6 +17,12 @@ Repositorio de trabajo del curso **Capa 2 · Arquitectura en la nube, nivel inte
 | 7–8 | 4 | Redes, exposición del servicio y observabilidad | Próximamente |
 | 9–10 | 5 | Auditoría, portafolio y defensa | Próximamente |
 
+## Talleres
+
+| Taller | Duración | Tema | Carpeta |
+|---|---|---|---|
+| Startup en 3 horas | 3 h | App completa en plataformas administradas: Vercel, Render, Supabase y GitHub Actions | [`talleres/startup-3h`](talleres/startup-3h/README.md) |
+
 ## ¿No tienes proyecto propio?
 
 En [`proyectos/`](proyectos/README.md) hay tres proyectos de práctica para elegir y usar en las clases: **Mercado Raíces** (Python), **BiciBarrio** (Node.js) y **Biblioteca La Esquina** (sitio estático). Cada uno tiene un negocio, una regla, pruebas y un Dockerfile.
