@@ -9,6 +9,7 @@ Taller extra del curso Estud-IA · Arquitectura en la nube, nivel intermedio. Du
 | Carpeta | Para quién | Contenido |
 |---|---|---|
 | [`plantilla/`](plantilla/README.md) | Estudiantes | El proyecto base: 4 ideas de negocio en una sola app (API, frontend, SQL y workflow por completar) |
+| [`tablero/`](tablero/README.md) | Todos | Tablero en vivo: los equipos marcan su avance y la proyección muestra la carrera de cohetes, el reloj ajustable y el ranking |
 | [`docente/`](docente/) | Profesor | Script para publicar la plantilla, solución de la Misión 4, cartas de caos y pasaporte de misiones |
 
 La **guía del estudiante**, con cada misión paso a paso, y la **presentación** se comparten aparte.
@@ -51,6 +52,8 @@ Ten listo, en tu cuenta:
 - **La solución de la Misión 4**: [`docente/ci.solucion.yml`](docente/ci.solucion.yml). La guía también trae las respuestas en un desplegable.
 
 ### El día del taller
+
+- **Tablero en vivo:** despliégalo una vez siguiendo [`tablero/README.md`](tablero/README.md). Antes de cada taller, en `/facilitador`: **Borrar todo** y ajustar la duración. Proyecta `/proyectar` todo el taller.
 
 - **Gancho (minuto 0):** con tu app ya desplegada, edita en GitHub `web/sitio/index.html` (por ejemplo el texto del pie de página), haz commit y proyecta Vercel desplegando. En menos de un minuto el cambio está en internet. Pregunta: «¿Qué hacía falta para esto hace 15 años?». Luego sigue con el capítulo teórico.
 - Equipos de 3 o 4 personas; todos trabajan sobre las cuentas del dueño del repositorio. Roles que rotan: piloto, copiloto y verificador.

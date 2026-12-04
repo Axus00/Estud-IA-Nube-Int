@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Facilitador · Startup en 3 horas</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎛️</text></svg>">
+  <link rel="stylesheet" href="estilos.css">
+  <style>
+    .controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .ajustes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .ajustes .boton { padding: 10px 16px; }
+    .reloj-grande { font-size: 56px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tinta); line-height: 1; }
+    .fila-equipo { display: grid; grid-template-columns: 44px 1fr auto auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linea); }
+    .fila-equipo .avatar { width: 40px; height: 40px; font-size: 22px; }
+    .fila-equipo small { display: block; color: var(--texto-suave); }
+    .fila-equipo button { background: none; border: 2px solid var(--linea); padding: 6px 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="./">Estud-<span class="ia">IA</span></a>
+    <nav class="enlaces"><a href="proyectar" target="_blank" rel="noopener">Abrir proyección ↗</a></nav>
+  </header>
+
+  <main class="contenedor">
+    <p class="etiqueta">Facilitador</p>
+    <h1 class="titulo">Control del taller</h1>
+
+    <form id="form-pin" class="tarjeta" novalidate>
+      <label class="campo">PIN del facilitador (ADMIN_PIN en Render)
+        <input type="password" id="pin" autocomplete="current-password" inputmode="numeric">
+      </label>
+      <button class="boton secundario" type="submit">Entrar</button>
+      <p class="mensaje" id="msg-pin" role="status"></p>
+    </form>
+
+    <div id="panel" class="oculto">
+      <section class="tarjeta">
+        <h2>⏱️ Reloj</h2>
+        <p class="sub" id="estado-texto" style="margin:0 0 6px"></p>
+        <div class="reloj-grande" id="reloj">--:--</div>
+        <p class="sub" id="duracion-texto" style="margin:6px 0 16px"></p>
+        <div class="controles">
+          <button class="boton" data-accion="iniciar">🚀 Iniciar</button>
+          <button class="boton secundario" data-accion="pausar">⏸ Pausar</button>
+          <button class="boton secundario" data-accion="reanudar">▶ Reanudar</button>
+          <button class="boton peligro" data-accion="terminar">🏁 Terminar</button>
+          <button class="boton fantasma" data-accion="reiniciar">↺ Reiniciar reloj</button>
+        </div>
+        <h2 style="margin-top:22px">Ajustar el tiempo</h2>
+        <div class="ajustes">
+          <button class="boton fantasma" data-min="-10">−10 min</button>
+          <button class="boton fantasma" data-min="-5">−5 min</button>
+          <button class="boton fantasma" data-min="-1">−1 min</button>
+          <button class="boton fantasma" data-min="1">+1 min</button>
+          <button class="boton fantasma" data-min="5">+5 min</button>
+          <button class="boton fantasma" data-min="10">+10 min</button>
+        </div>
+        <form id="form-total" class="ajustes" style="margin-top:12px" novalidate>
+          <label class="campo" style="margin:0; flex:1; min-width:180px">Duración total (minutos)
+            <input type="number" id="total" min="1" max="360" step="5" value="150">
+          </label>
+          <button class="boton secundario" type="submit" style="align-self:flex-end">Fijar duración</button>
+        </form>
+        <p class="mensaje" id="msg-reloj" role="status"></p>
+      </section>
+
+      <section class="tarjeta">
+        <h2>🏷️ Nombre del evento</h2>
+        <form id="form-evento" class="ajustes" novalidate>
+          <input type="text" id="nombre-evento" maxlength="60" style="flex:1; min-width:220px">
+          <button class="boton secundario" type="submit">Guardar</button>
+        </form>
+        <p class="mensaje" id="msg-evento" role="status"></p>
+      </section>
+
+      <section class="tarjeta">
+        <h2>👥 Equipos (<span id="n-equipos">0</span>)</h2>
+        <div id="equipos"></div>
+        <p class="mensaje" id="msg-equipos" role="status"></p>
+      </section>
+
+      <section class="tarjeta" style="border-left:8px solid var(--magenta)">
+        <h2>🧹 Empezar un taller nuevo</h2>
+        <p class="sub" style="font-size:15px">Borra todos los equipos, sus avances y la actividad, y reinicia el reloj. No se puede deshacer.</p>
+        <button class="boton peligro" id="limpiar" type="button">Borrar todo</button>
+        <p class="mensaje" id="msg-limpiar" role="status"></p>
+      </section>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="comun.js"></script>
+  <script src="facilitador.js"></script>
+</body>
+</html>
