@@ -17,15 +17,17 @@ La **guía del estudiante**, con cada misión paso a paso, y la **presentación*
 
 | Hora | Bloque | Min |
 |---|---|---|
-| 0:00 | Gancho: del push a internet en 90 segundos | 15 |
-| 0:15 | Misión 0 · Idea (3 preguntas), arquitectura en cartulina y repositorio desde la plantilla | 25 |
-| 0:40 | Misión 1 · Base de datos en Supabase | 20 |
-| 1:00 | Misión 2 · API en Render | 25 |
-| 1:25 | Pausa | 10 |
-| 1:35 | Misión 3 · Frontend en Vercel y CORS | 25 |
-| 2:00 | Misión 4 · GitHub Actions: pruebas, deploy hook y «rompe tu app a propósito» | 30 |
-| 2:30 | Demo day y cierre | 25 |
-| 2:55 | Margen | 5 |
+| 0:00 | Gancho: del push a internet en 90 segundos | 10 |
+| 0:10 | Capítulo teórico: administrado o nube grande (concepto, la misma app en AWS, pros y contras, cómo decidir, ADR) | 15 |
+| 0:25 | Misión 0 · Idea (3 preguntas), arquitectura en cartulina y repositorio desde la plantilla | 25 |
+| 0:50 | Misión 1 · Base de datos en Supabase | 20 |
+| 1:10 | Misión 2 · API en Render | 25 |
+| 1:35 | Pausa | 10 |
+| 1:45 | Misión 3 · Frontend en Vercel y CORS | 25 |
+| 2:10 | Misión 4 · GitHub Actions: pruebas, deploy hook y «rompe tu app a propósito» | 30 |
+| 2:40 | Demo day, ADR del equipo y cierre | 20 |
+
+No queda margen: si una misión se alarga, recorta el pitch del demo day de 90 a 60 segundos.
 
 ## Preparación del docente
 
@@ -50,7 +52,7 @@ Ten listo, en tu cuenta:
 
 ### El día del taller
 
-- **Gancho (minuto 0):** con tu app ya desplegada, edita en GitHub `web/sitio/index.html` (por ejemplo el texto del pie de página), haz commit y proyecta Vercel desplegando. En menos de un minuto el cambio está en internet. Pregunta: «¿Qué hacía falta para esto hace 15 años?».
+- **Gancho (minuto 0):** con tu app ya desplegada, edita en GitHub `web/sitio/index.html` (por ejemplo el texto del pie de página), haz commit y proyecta Vercel desplegando. En menos de un minuto el cambio está en internet. Pregunta: «¿Qué hacía falta para esto hace 15 años?». Luego sigue con el capítulo teórico.
 - Equipos de 3 o 4 personas; todos trabajan sobre las cuentas del dueño del repositorio. Roles que rotan: piloto, copiloto y verificador.
 - Imprime un [pasaporte](docente/pasaporte.md) por equipo y las [cartas de caos](docente/cartas-de-caos.md) para los equipos que terminen antes.
 - Proyecta la arquitectura de la guía y déjala visible todo el taller.
