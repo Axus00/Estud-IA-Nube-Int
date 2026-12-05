@@ -437,6 +437,8 @@ Render te muestra los **Logs** en vivo. Lean juntos lo que pasa; el despliegue t
 
 3. Ahora abre `/api/registros`. Deben salir los 3 registros de ejemplo que creaste en Supabase.
 
+Todas las rutas de la API, con un ejemplo de registro para tu variante, están en el anexo [Las rutas de tu API y ejemplos por variante](#anexo--las-rutas-de-tu-api-y-ejemplos-por-variante), al final de esta guía.
+
 ### Cómo sabes que terminaste
 
 - [ ] En `/salud` dice `"baseDeDatos":"conectada"`.
@@ -681,3 +683,112 @@ Esta arquitectura tiene equivalentes en los proveedores que viste en el curso. L
 - Tu app queda en línea en los planes gratuitos. Supabase pausa los proyectos gratuitos que pasan días sin uso; desde su panel los reactivas.
 - Si no vas a seguir con el proyecto, borra el servicio en Render, el proyecto en Vercel y el proyecto en Supabase.
 - ¿Quieres seguir? Agrega un campo nuevo: cámbialo en `api/src/variantes/`, agrégalo a la tabla con `alter table … add column` en Supabase y haz push. El pipeline hace el resto.
+
+## Anexo · Las rutas de tu API y ejemplos por variante
+
+Las cuatro variantes usan la misma API: lo único que cambia es la variable `VARIANTE` en Render. Cambia `https://tu-api.onrender.com` por la URL de tu API (está en la hoja de datos).
+
+### Dónde está cada cosa en tu repositorio
+
+| Qué buscas | Archivo |
+| --- | --- |
+| Las rutas de la API, con un comentario que explica cada una | `api/src/app.js` |
+| Los campos, opciones y textos de tu variante | `api/src/variantes/agendaya.js`, `antojo.js`, `parcero.js` o `huellitas.js` |
+| Las reglas que revisan cada registro antes de guardarlo | `api/src/validar.js` |
+| La tabla y los 3 registros de ejemplo | `db/agendaya.sql`, `antojo.sql`, `parcero.sql` o `huellitas.sql` |
+| Las pruebas que corre GitHub Actions | `api/test/app.test.js` y `api/test/validar.test.js` |
+| La página que llama a la API | `web/sitio/app.js` |
+
+### Las cuatro rutas
+
+| Método y ruta | Qué hace | Cómo probarla |
+| --- | --- | --- |
+| `GET /salud` | Dice si la API está viva y si llega a la base de datos. Render la usa como health check | Ábrela en el navegador |
+| `GET /api/meta` | Devuelve el nombre, los colores y los campos de tu variante. Con esto la página arma el formulario | Ábrela en el navegador |
+| `GET /api/registros` | Devuelve los últimos 50 registros guardados, del más reciente al más antiguo | Ábrela en el navegador |
+| `POST /api/registros` | Valida y guarda un registro nuevo | Con el formulario de tu app o con `curl` (ver abajo) |
+
+Respuestas del `POST`:
+
+| Código | Cuándo |
+| --- | --- |
+| `201` | Se guardó. Devuelve `{"registro": {…}}` con el `id` y la fecha `creado_en` |
+| `400` | Falta un campo obligatorio o un valor no cumple las reglas. Devuelve `{"error": "…", "errores": […]}` |
+| `409` | Solo en AgendaYa: ese día y esa hora ya están reservados |
+| `500` o `503` | Problema con la base de datos o falta `DATABASE_URL` en Render. El mensaje dice qué revisar |
+
+### Ejemplos por variante
+
+Las fechas van en formato `AAAA-MM-DD`. Los campos de tipo opción solo aceptan los valores de la lista, escritos igual (con tildes y mayúsculas).
+
+#### AgendaYa · reservas (tabla `reservas`)
+
+| Campo | Obligatorio | Valores |
+| --- | --- | --- |
+| `cliente` | Sí | Texto, máximo 120 caracteres |
+| `servicio` | Sí | `Corte`, `Barba`, `Corte y barba`, `Tinte` |
+| `fecha` | Sí | `AAAA-MM-DD` |
+| `hora` | Sí | `9:00`, `10:00`, `11:00`, `14:00`, `15:00`, `16:00`, `17:00` |
+| `nota` | No | Texto, máximo 1000 caracteres |
+
+```json
+{"cliente": "Laura Gómez", "servicio": "Corte y barba", "fecha": "2026-12-15", "hora": "10:00", "nota": "Llego 5 minutos tarde"}
+```
+
+Regla del negocio: si mandas dos veces la misma fecha y hora, la segunda responde `409` con el mensaje «Ese día y esa hora ya están reservados. Elige otro horario.».
+
+#### Antojo · pedidos de comida (tabla `pedidos`)
+
+| Campo | Obligatorio | Valores |
+| --- | --- | --- |
+| `cliente` | Sí | Texto, máximo 120 caracteres |
+| `producto` | Sí | `Brownie`, `Torta de zanahoria`, `Galletas de avena`, `Cheesecake` |
+| `cantidad` | Sí | Número entero de 1 a 20 |
+| `telefono` | Sí | Texto, máximo 120 caracteres |
+| `entrega` | No | `AAAA-MM-DD` |
+
+```json
+{"cliente": "Andrés Ríos", "producto": "Brownie", "cantidad": 6, "telefono": "300 123 4567", "entrega": "2026-12-12"}
+```
+
+#### Parcero · tutorías (tabla `tutorias`)
+
+| Campo | Obligatorio | Valores |
+| --- | --- | --- |
+| `estudiante` | Sí | Texto, máximo 120 caracteres |
+| `materia` | Sí | `Programación`, `Matemáticas`, `Bases de datos`, `Inglés`, `Nube` |
+| `tema` | Sí | Texto, máximo 120 caracteres |
+| `detalle` | No | Texto, máximo 1000 caracteres |
+| `contacto` | Sí | Texto, máximo 120 caracteres |
+
+```json
+{"estudiante": "Valentina Ruiz", "materia": "Bases de datos", "tema": "Llaves foráneas", "detalle": "No entiendo cuándo usar on delete cascade", "contacto": "vruiz@correo.com"}
+```
+
+#### Huellitas · adopción (tabla `mascotas`)
+
+| Campo | Obligatorio | Valores |
+| --- | --- | --- |
+| `nombre` | Sí | Texto, máximo 120 caracteres |
+| `especie` | Sí | `Perro`, `Gato`, `Otro` |
+| `edad` | Sí | Número entero de 0 a 25 |
+| `descripcion` | No | Texto, máximo 1000 caracteres |
+| `contacto` | Sí | Texto, máximo 120 caracteres |
+
+```json
+{"nombre": "Canela", "especie": "Perro", "edad": 3, "descripcion": "Juguetona y vacunada", "contacto": "Fundación Patitas · 310 987 6543"}
+```
+
+### Probar el POST con curl (opcional)
+
+Desde una terminal (en tu computador o en un Codespace del repositorio), cambia la URL y pega el JSON de tu variante:
+
+```bash
+curl -X POST https://tu-api.onrender.com/api/registros \
+  -H "Content-Type: application/json" \
+  -d '{"cliente": "Laura Gómez", "servicio": "Corte y barba", "fecha": "2026-12-15", "hora": "10:00"}'
+```
+
+Para ver un error de validación, quita un campo obligatorio o escribe una opción que no está en la lista: la API responde `400` y te dice qué corregir. Después abre `/api/registros` en el navegador y busca tu registro.
+
+Si ya configuraste `CORS_ORIGIN` (Misión 3), `curl` sigue funcionando: CORS solo lo aplica el navegador.
