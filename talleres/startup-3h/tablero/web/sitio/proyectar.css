@@ -152,3 +152,28 @@ body.proyeccion { background: var(--c-fondo); color: var(--c-tinta); display: fl
 @media (prefers-reduced-motion: reduce) { .aviso-sonido { animation: none; } }
 
 .conexion { position: fixed; left: 50%; bottom: 1.5vh; transform: translateX(-50%); z-index: 36; background: var(--c-magenta); color: #fff; padding: 6px 16px; border-radius: 20px; font-size: 14px; font-weight: 700; }
+
+/* ---------- Nubi, la nubecita que da ánimos ---------- */
+.nubi { position: fixed; left: 1.5vw; bottom: 2vh; z-index: 34; display: flex; align-items: flex-end; gap: 0.8vw; cursor: pointer; max-width: 46vw; }
+.nubi-personaje { flex: none; width: clamp(130px, 12vw, 240px); filter: drop-shadow(0 6px 18px rgba(17, 196, 223, 0.35)); animation: nubi-flota 3s ease-in-out infinite; }
+.nubi-personaje svg { display: block; width: 100%; height: auto; overflow: visible; }
+.nubi-globo { position: relative; margin-bottom: 7vh; background: var(--c-tinta); color: #050a12; border-radius: 18px; padding: 1.2vh 1.2vw 1.4vh; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55); border: 3px solid var(--c-cian); }
+.nubi-globo::before { content: ""; position: absolute; left: -14px; bottom: 18px; border: 10px solid transparent; border-right: 14px solid var(--c-cian); border-left: 0; }
+.nubi-globo b { display: block; font-size: clamp(11px, 0.8vw, 16px); letter-spacing: 2px; color: #0a7f91; text-transform: uppercase; margin-bottom: 2px; }
+.nubi-globo p { margin: 0; font-size: clamp(15px, 1.35vw, 28px); line-height: 1.25; font-weight: 700; }
+.nubi.entrando .nubi-personaje { animation: nubi-entra 0.9s cubic-bezier(.2, 1.4, .4, 1) both, nubi-flota 3s ease-in-out 0.9s infinite; }
+.nubi.entrando .nubi-globo { animation: nubi-globo 0.5s ease-out 0.45s both; }
+.nubi.saliendo { animation: nubi-sale 0.6s ease-in both; }
+.nubi-brazo { transform-origin: 128px 96px; animation: nubi-saluda 1.2s ease-in-out 3; }
+.nubi-ojos { transform-origin: 82px 76px; animation: nubi-parpadea 4s infinite; }
+.nubi-antena path { transform-origin: 80px 8px; animation: nubi-brilla 1.6s ease-in-out infinite; }
+@keyframes nubi-flota { 50% { transform: translateY(-8px) rotate(-2deg); } }
+@keyframes nubi-entra { from { transform: translate(-40vw, 30vh) rotate(-30deg) scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes nubi-globo { from { transform: scale(0.3); opacity: 0; transform-origin: left bottom; } to { transform: none; opacity: 1; } }
+@keyframes nubi-sale { to { transform: translate(-20vw, 40vh) rotate(-25deg) scale(0.5); opacity: 0; } }
+@keyframes nubi-saluda { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-22deg); } }
+@keyframes nubi-parpadea { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes nubi-brilla { 50% { transform: scale(1.3) rotate(20deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .nubi *, .nubi { animation: none !important; }
+}

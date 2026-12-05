@@ -300,6 +300,7 @@ const MELODIAS = {
   pausa: [784, 523],                  // el reloj se detiene: baja
   reanudar: [523, 784],               // el reloj vuelve: sube
   fin: [784, 784, 784, 1047],         // ¡tiempo!: fanfarria
+  nubi: [1175, 1568],                // aparece Nubi: «bip-bop» suave
 };
 
 let audio = null;
