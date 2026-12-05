@@ -10,7 +10,7 @@ Está construida con **la misma arquitectura que construyen los estudiantes**: f
 |---|---|---|
 | `/` | Todos | Portada con acceso al registro y a la carrera |
 | `/equipo` | Cada equipo, en su portátil o celular | Registro (nombre, ícono, color, variante, 1 a 6 participantes), código de 4 letras para entrar desde otros equipos, checklist de las 5 misiones, enlace de la app para el demo day |
-| `/proyectar` | El videobeam | Carrera de cohetes en vivo, reloj, ranking, actividad, QR para registrarse; celebraciones al completar una misión, al entrar en órbita y al despegar; podio final |
+| `/proyectar` | El videobeam | Carrera de cohetes en vivo, reloj, ranking, actividad, QR para registrarse; celebraciones al completar una misión, al entrar en órbita y al despegar; un sonido distinto por cada notificación; podio final |
 | `/facilitador` | El profesor (con PIN) | Iniciar, pausar, reanudar y terminar; sumar o restar minutos; fijar la duración total; renombrar el evento; agregar o quitar participantes de cualquier equipo; borrar equipos; limpiar todo para un taller nuevo |
 
 Los pasos de cada misión son los mismos de la sección «Cómo sabes que terminaste» de la guía del estudiante. Están en [`api/src/misiones.js`](api/src/misiones.js).
@@ -71,7 +71,7 @@ Cuando esté en línea, abre `https://…onrender.com/salud`: debe decir `"baseD
 ## El día del taller
 
 1. **Antes de que lleguen:** abre `/facilitador`, entra con el PIN, pulsa **Borrar todo**, ajusta la duración (por ejemplo 150 min) y pon el nombre del evento.
-2. **Abre `/proyectar` en el videobeam** un minuto antes: si la API de Render estaba dormida, despierta en ese tiempo. Pulsa **F** para pantalla completa y **S** para el sonido.
+2. **Abre `/proyectar` en el videobeam** un minuto antes: si la API de Render estaba dormida, despierta en ese tiempo. Pulsa **F** para pantalla completa y haz un clic en la página: el sonido viene encendido, pero el navegador solo lo deja sonar después de ese primer clic (lo recuerda un aviso naranja). **S** lo apaga o lo enciende, y la proyección recuerda la elección en ese computador.
 3. Mientras llegan, los equipos escanean el QR de la proyección y se registran. Sus cohetes aparecen en la plataforma de despegue.
 4. **Al terminar el gancho y la teoría, pulsa Iniciar:** la proyección hace la cuenta regresiva 3, 2, 1 y despega.
 5. Usa **Pausar** en la pausa del taller y **+5 min** si hace falta.
