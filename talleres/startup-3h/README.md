@@ -8,11 +8,12 @@ Taller extra del curso Estud-IA · Arquitectura en la nube, nivel intermedio. Du
 
 | Carpeta | Para quién | Contenido |
 |---|---|---|
+| [`guia-estudiante.md`](guia-estudiante.md) | Estudiantes | La guía paso a paso: capítulo teórico, las cinco misiones, tablas «Si algo falla» y el ADR del equipo |
 | [`plantilla/`](plantilla/README.md) | Estudiantes | El proyecto base: 4 ideas de negocio en una sola app (API, frontend, SQL y workflow por completar) |
 | [`tablero/`](tablero/README.md) | Todos | Tablero en vivo: los equipos marcan su avance y la proyección muestra la carrera de cohetes, el reloj ajustable y el ranking |
 | [`docente/`](docente/) | Profesor | Script para publicar la plantilla, solución de la Misión 4, cartas de caos y pasaporte de misiones |
 
-La **guía del estudiante**, con cada misión paso a paso, y la **presentación** se comparten aparte.
+La **presentación** se comparte aparte.
 
 ## Agenda
 
