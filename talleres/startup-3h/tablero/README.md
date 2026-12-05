@@ -11,7 +11,7 @@ Está construida con **la misma arquitectura que construyen los estudiantes**: f
 | `/` | Todos | Portada con acceso al registro y a la carrera |
 | `/equipo` | Cada equipo, en su portátil o celular | Registro (nombre, ícono, color, variante, 1 a 6 participantes), código de 4 letras para entrar desde otros equipos, checklist de las 5 misiones, enlace de la app para el demo day |
 | `/proyectar` | El videobeam | Carrera de cohetes en vivo, reloj, ranking, actividad, QR para registrarse; celebraciones al completar una misión, al entrar en órbita y al despegar; un sonido distinto por cada notificación; podio final |
-| `/facilitador` | El profesor (con PIN) | Iniciar, pausar, reanudar y terminar; sumar o restar minutos; fijar la duración total; renombrar el evento; borrar equipos; limpiar todo para un taller nuevo |
+| `/facilitador` | El profesor (con PIN) | Iniciar, pausar, reanudar y terminar; sumar o restar minutos; fijar la duración total; renombrar el evento; agregar o quitar participantes de cualquier equipo; borrar equipos; limpiar todo para un taller nuevo |
 
 Los pasos de cada misión son los mismos de la sección «Cómo sabes que terminaste» de la guía del estudiante. Están en [`api/src/misiones.js`](api/src/misiones.js).
 

@@ -100,6 +100,48 @@ test("el enlace de la app debe ser https", async () => {
   assert.strictEqual(ok.cuerpo.equipo.url_app, "https://startup-x.vercel.app");
 });
 
+test("el facilitador agrega y quita participantes de un equipo", async () => {
+  const sinPin = await pedir("GET", "/api/admin/equipos");
+  assert.strictEqual(sinPin.estado, 401);
+
+  const { cuerpo } = await pedir("GET", "/api/admin/equipos", null, admin);
+  const eq = cuerpo.equipos[0];
+  assert.deepStrictEqual(eq.participantes.map((p) => p.nombre), ["Ana", "Luis"]);
+
+  const agregado = await pedir("POST", `/api/admin/equipos/${eq.id}/participantes`, { nombre: "Camila" }, admin);
+  assert.strictEqual(agregado.estado, 201);
+  assert.deepStrictEqual(agregado.cuerpo.participantes.map((p) => p.nombre), ["Ana", "Luis", "Camila"]);
+  assert.strictEqual((await pedir("POST", `/api/admin/equipos/${eq.id}/participantes`, { nombre: "X" }, admin)).estado, 400);
+  assert.strictEqual((await pedir("POST", "/api/admin/equipos/999999/participantes", { nombre: "Nadie" }, admin)).estado, 404);
+
+  // El equipo lo ve en su panel y la proyección cuenta a la persona nueva
+  assert.deepStrictEqual((await pedir("GET", "/api/equipos/yo", null, equipo())).cuerpo.equipo.participantes, ["Ana", "Luis", "Camila"]);
+  assert.strictEqual((await pedir("GET", "/api/tablero")).cuerpo.global.personas, 3);
+
+  const luis = agregado.cuerpo.participantes.find((p) => p.nombre === "Luis");
+  const quitado = await pedir("DELETE", `/api/admin/equipos/${eq.id}/participantes/${luis.id}`, null, admin);
+  assert.deepStrictEqual(quitado.cuerpo.participantes.map((p) => p.nombre), ["Ana", "Camila"]);
+  assert.strictEqual((await pedir("DELETE", `/api/admin/equipos/${eq.id}/participantes/${luis.id}`, null, admin)).estado, 404);
+});
+
+test("un equipo no pasa de 6 personas ni queda vacío", async () => {
+  const { cuerpo } = await pedir("GET", "/api/admin/equipos", null, admin);
+  const eq = cuerpo.equipos[0];
+  let lista = eq.participantes;
+  while (lista.length < 6) {
+    lista = (await pedir("POST", `/api/admin/equipos/${eq.id}/participantes`, { nombre: `Persona ${lista.length}` }, admin)).cuerpo.participantes;
+  }
+  const lleno = await pedir("POST", `/api/admin/equipos/${eq.id}/participantes`, { nombre: "Séptima" }, admin);
+  assert.strictEqual(lleno.estado, 400);
+  assert.match(lleno.cuerpo.error, /máximo 6/);
+  assert.strictEqual((await pedir("POST", "/api/equipos/yo/participantes", { nombre: "Séptima" }, equipo())).estado, 400);
+
+  for (const p of lista.slice(1)) await pedir("DELETE", `/api/admin/equipos/${eq.id}/participantes/${p.id}`, null, admin);
+  const ultima = await pedir("DELETE", `/api/admin/equipos/${eq.id}/participantes/${lista[0].id}`, null, admin);
+  assert.strictEqual(ultima.estado, 400);
+  assert.match(ultima.cuerpo.error, /al menos una/);
+});
+
 test("limpiar borra todo y reinicia el reloj", async () => {
   assert.strictEqual((await pedir("POST", "/api/admin/limpiar", { confirmar: "no" }, admin)).estado, 400);
   await pedir("POST", "/api/admin/limpiar", { confirmar: "BORRAR" }, admin);

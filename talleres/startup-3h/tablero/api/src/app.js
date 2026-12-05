@@ -15,6 +15,9 @@
 //   POST   /api/admin/reloj              { accion: iniciar | pausar | reanudar | terminar | reiniciar }
 //   POST   /api/admin/duracion           { minutos: +5 | -5 } o { totalMinutos: 150 }
 //   PUT    /api/admin/evento             { nombre }
+//   GET    /api/admin/equipos            equipos con sus participantes (con id, para poder quitarlos)
+//   POST   /api/admin/equipos/:id/participantes          { nombre } agrega una persona a ese equipo
+//   DELETE /api/admin/equipos/:id/participantes/:pid     quita una persona (el equipo conserva al menos una)
 //   DELETE /api/admin/equipos/:id        borra un equipo
 //   POST   /api/admin/limpiar            { confirmar: "BORRAR" } borra equipos y actividad
 
@@ -73,6 +76,34 @@ function crearApp({ db, adminPin = "", origenesPermitidos = [], version = "local
        on conflict (equipo_id, clave) do nothing`,
       [equipoId, tipo, mensaje, clave]
     );
+  }
+
+  const MAX_PARTICIPANTES = 6;
+
+  // Agrega una persona validando nombre y cupo. La usan el equipo y el facilitador.
+  async function agregarParticipante(equipoId, nombreCrudo) {
+    const nombre = String(nombreCrudo || "").trim();
+    if (nombre.length < 2 || nombre.length > 60) throw new ErrorHttp(400, "El nombre debe tener entre 2 y 60 caracteres");
+    // Insert condicionado: no pasa del cupo aunque dos personas agreguen al mismo tiempo
+    const insertados = await q(
+      `insert into participantes (equipo_id, nombre)
+       select $1, $2 where (select count(*) from participantes where equipo_id = $1) < $3
+       returning id`,
+      [equipoId, nombre, MAX_PARTICIPANTES]
+    );
+    if (!insertados.length) throw new ErrorHttp(400, `Un equipo tiene máximo ${MAX_PARTICIPANTES} participantes`);
+    return nombre;
+  }
+
+  async function equipoPorId(idCrudo) {
+    const [equipo] = await q("select * from equipos where id = $1", [Number(idCrudo) || 0]);
+    if (!equipo) throw new ErrorHttp(404, "Ese equipo no existe");
+    return equipo;
+  }
+
+  async function participantesConId(equipoId) {
+    const filas = await q("select id, nombre from participantes where equipo_id = $1 order by id", [equipoId]);
+    return filas.map((p) => ({ id: Number(p.id), nombre: p.nombre }));
   }
 
   async function datosEquipo(equipo) {
@@ -230,11 +261,7 @@ function crearApp({ db, adminPin = "", origenesPermitidos = [], version = "local
     "/api/equipos/yo/participantes",
     envolver(async (req, res) => {
       const equipo = await equipoDelCodigo(req);
-      const nombre = String((req.body || {}).nombre || "").trim();
-      if (nombre.length < 2 || nombre.length > 60) throw new ErrorHttp(400, "El nombre debe tener entre 2 y 60 caracteres");
-      const [{ n }] = await q("select count(*)::int as n from participantes where equipo_id = $1", [equipo.id]);
-      if (n >= 6) throw new ErrorHttp(400, "Un equipo tiene máximo 6 participantes");
-      await q("insert into participantes (equipo_id, nombre) values ($1, $2)", [equipo.id, nombre]);
+      await agregarParticipante(equipo.id, (req.body || {}).nombre);
       res.status(201).json({ equipo: await datosEquipo(equipo) });
     })
   );
@@ -341,6 +368,48 @@ function crearApp({ db, adminPin = "", origenesPermitidos = [], version = "local
       if (nombre.length < 2 || nombre.length > 60) throw new ErrorHttp(400, "El nombre debe tener entre 2 y 60 caracteres");
       const evento = await actualizarEvento({ nombre });
       res.json({ evento: { nombre: evento.nombre, ...calcularReloj(evento, reloj()) } });
+    })
+  );
+
+  app.get(
+    "/api/admin/equipos",
+    envolver(async (req, res) => {
+      exigirPin(req);
+      const equipos = await q("select id, nombre, icono, color from equipos order by creado_en");
+      const lista = [];
+      for (const e of equipos) lista.push({ ...e, id: Number(e.id), participantes: await participantesConId(e.id) });
+      res.json({ equipos: lista });
+    })
+  );
+
+  app.post(
+    "/api/admin/equipos/:id/participantes",
+    envolver(async (req, res) => {
+      exigirPin(req);
+      const equipo = await equipoPorId(req.params.id);
+      await agregarParticipante(equipo.id, (req.body || {}).nombre);
+      res.status(201).json({ participantes: await participantesConId(equipo.id) });
+    })
+  );
+
+  app.delete(
+    "/api/admin/equipos/:id/participantes/:pid",
+    envolver(async (req, res) => {
+      exigirPin(req);
+      const equipo = await equipoPorId(req.params.id);
+      // Solo borra si el equipo queda con al menos una persona
+      const borrados = await q(
+        `delete from participantes
+         where id = $1 and equipo_id = $2 and (select count(*) from participantes where equipo_id = $2) > 1
+         returning id`,
+        [Number(req.params.pid) || 0, equipo.id]
+      );
+      if (!borrados.length) {
+        const [existe] = await q("select 1 from participantes where id = $1 and equipo_id = $2", [Number(req.params.pid) || 0, equipo.id]);
+        if (existe) throw new ErrorHttp(400, "El equipo debe quedar con al menos una persona");
+        throw new ErrorHttp(404, "Esa persona no está en el equipo");
+      }
+      res.json({ participantes: await participantesConId(equipo.id) });
     })
   );
 
