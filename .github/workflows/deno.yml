@@ -38,7 +38,7 @@ jobs:
         run: npm ci
 
       - name: Correr las pruebas
-        run: npm start                    # 3. ¿Qué comando corre las pruebas? (búscalo en api/package.json, en "scripts")
+        run: node --test                    # 3. ¿Qué comando corre las pruebas? (búscalo en api/package.json, en "scripts")
 
   desplegar:
     name: Desplegar en Render
