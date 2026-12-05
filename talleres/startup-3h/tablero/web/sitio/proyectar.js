@@ -9,7 +9,9 @@ let ultimoTablero = null;
 const carriles = new Map(); // id del equipo → elementos del carril
 const cola = []; // celebraciones en espera
 let celebrando = false;
-let sonido = false;
+const CLAVE_SONIDO = "tablero-startup-sonido";
+// Encendido por defecto; se recuerda si el facilitador lo apaga en este computador
+let sonido = (() => { try { return localStorage.getItem(CLAVE_SONIDO) !== "apagado"; } catch { return true; } })();
 
 // ---------- Utilidades de dibujo ----------
 
@@ -289,12 +291,28 @@ function mostrarPodio() {
 
 // ---------- Sonido (síntesis simple, sin archivos) ----------
 
+// Cada tipo de notificación tiene su melodía (frecuencias en Hz, una nota cada 0,11 s)
+const MELODIAS = {
+  pip: [880],
+  registro: [784, 1047],              // alguien se unió: «ding-ding»
+  mision: [523, 659, 784],            // misión completa: arpegio
+  orbita: [523, 659, 784, 1047, 1319], // en órbita: arpegio largo
+  pausa: [784, 523],                  // el reloj se detiene: baja
+  reanudar: [523, 784],               // el reloj vuelve: sube
+  fin: [784, 784, 784, 1047],         // ¡tiempo!: fanfarria
+};
+
 let audio = null;
 function sonar(tipo) {
   if (!sonido) return;
-  audio = audio || new AudioContext();
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  } catch {
+    return;
+  }
+  if (audio.state === "suspended") audio.resume().catch(() => {});
   const t = audio.currentTime;
-  const notas = { pip: [880], mision: [523, 659, 784], orbita: [523, 659, 784, 1047, 1319] }[tipo] || [660];
+  const notas = MELODIAS[tipo] || MELODIAS.pip;
   notas.forEach((f, i) => {
     const o = audio.createOscillator();
     const g = audio.createGain();
@@ -308,6 +326,26 @@ function sonar(tipo) {
     o.stop(t + i * 0.11 + 0.4);
   });
 }
+
+// Los navegadores no dejan sonar una página hasta que alguien la toca.
+// Mientras el sonido esté encendido y bloqueado, se muestra un aviso; el primer clic o tecla lo desbloquea.
+function audioBloqueado() {
+  return !audio || audio.state !== "running";
+}
+function pintarAvisoSonido() {
+  $("aviso-sonido").classList.toggle("oculto", !(sonido && audioBloqueado()));
+}
+function desbloquearAudio() {
+  if (!sonido || !audioBloqueado()) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume().then(() => {
+      pintarAvisoSonido();
+      sonar("pip"); // confirma que ya suena
+    }, () => {});
+  } catch {}
+}
+["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, desbloquearAudio, { capture: true }));
 
 // ---------- Reloj ----------
 
@@ -348,9 +386,12 @@ async function actualizar() {
     for (const a of nuevas) {
       if (a.tipo === "mision") celebrarMision(a);
       else if (a.tipo === "orbita") celebrarOrbita(a);
-      else if (a.tipo === "registro") encolar(async () => { avisoMision({ ...a, icono: a.icono }); sonar("pip"); await esperar(700); });
+      else if (a.tipo === "registro") encolar(async () => { avisoMision({ ...a, icono: a.icono }); sonar("registro"); await esperar(700); });
       else if (a.tipo === "reloj" && /Despegue/.test(a.mensaje)) cuentaRegresiva();
-      else if (a.tipo === "reloj" && /Tiempo/.test(a.mensaje)) encolar(async () => { mostrarPodio(); await esperar(500); });
+      else if (a.tipo === "reloj" && /Tiempo/.test(a.mensaje)) encolar(async () => { sonar("fin"); mostrarPodio(); await esperar(500); });
+      else if (a.tipo === "reloj" && /pausa/i.test(a.mensaje)) sonar("pausa");
+      else if (a.tipo === "reloj" && /Seguimos/.test(a.mensaje)) sonar("reanudar");
+      else sonar("pip"); // cualquier otra notificación (reloj reiniciado, tipos nuevos)
     }
   } catch (err) {
     $("conexion").textContent = err.message.startsWith("Falta API_URL") ? err.message : "Reconectando con la API…";
@@ -373,11 +414,21 @@ function pintarQr() {
 
 // ---------- Controles ----------
 
+function pintarBotonSonido() {
+  $("btn-sonido").textContent = sonido ? "🔊 Sonido encendido" : "🔇 Sonido apagado";
+  pintarAvisoSonido();
+}
 $("btn-sonido").onclick = () => {
   sonido = !sonido;
-  $("btn-sonido").textContent = sonido ? "🔊 Sonido encendido" : "🔇 Sonido apagado";
-  if (sonido) sonar("pip");
+  try { localStorage.setItem(CLAVE_SONIDO, sonido ? "encendido" : "apagado"); } catch {}
+  if (sonido) {
+    if (audioBloqueado()) desbloquearAudio();
+    else sonar("pip");
+  }
+  pintarBotonSonido();
 };
+$("aviso-sonido").onclick = desbloquearAudio;
+pintarBotonSonido();
 $("btn-podio").onclick = mostrarPodio;
 $("btn-pantalla").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
 document.addEventListener("keydown", (e) => {
