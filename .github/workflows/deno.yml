@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: talleres/startup-3h/plantilla/api/src        # los comandos se ejecutan dentro de la carpeta api/
+        working-directory: talleres/startup-3h/plantilla/api        # los comandos se ejecutan dentro de la carpeta api/
     steps:
       - name: Descargar el código
         uses: actions/checkout@v6
