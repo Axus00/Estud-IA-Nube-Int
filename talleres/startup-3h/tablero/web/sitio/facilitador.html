@@ -11,10 +11,20 @@
     .ajustes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .ajustes .boton { padding: 10px 16px; }
     .reloj-grande { font-size: 56px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tinta); line-height: 1; }
-    .fila-equipo { display: grid; grid-template-columns: 44px 1fr auto auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linea); }
+    .bloque-equipo { border-top: 1px solid var(--linea); padding: 10px 0 14px; }
+    .fila-equipo { display: grid; grid-template-columns: 44px 1fr auto auto; gap: 12px; align-items: center; }
     .fila-equipo .avatar { width: 40px; height: 40px; font-size: 22px; }
     .fila-equipo small { display: block; color: var(--texto-suave); }
     .fila-equipo button { background: none; border: 2px solid var(--linea); padding: 6px 10px; cursor: pointer; }
+    .chips-personas { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px 56px; }
+    .chip-persona { display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 1px solid var(--linea); padding: 3px 4px 3px 10px; font-size: 14px; }
+    .chip-persona button { background: none; border: 0; font-size: 18px; line-height: 1; padding: 0 6px; cursor: pointer; color: var(--texto-suave); }
+    .chip-persona button:hover:not(:disabled) { color: var(--magenta); }
+    .chip-persona button:disabled { opacity: .3; cursor: not-allowed; }
+    .agregar-persona { display: flex; gap: 8px; margin-left: 56px; }
+    .agregar-persona input { flex: 1; min-width: 0; padding: 8px 10px; font-size: 15px; }
+    .agregar-persona .boton { padding: 8px 14px; white-space: nowrap; }
+    @media (max-width: 520px) { .chips-personas, .agregar-persona { margin-left: 0; } }
   </style>
 </head>
 <body>
@@ -77,6 +87,7 @@
 
       <section class="tarjeta">
         <h2>👥 Equipos (<span id="n-equipos">0</span>)</h2>
+        <p class="sub" style="font-size:15px; margin-top:0">¿Llegó alguien tarde o se cambió de equipo? Agrégalo aquí o quítalo con la ×. Cada equipo tiene de 1 a 6 personas.</p>
         <div id="equipos"></div>
         <p class="mensaje" id="msg-equipos" role="status"></p>
       </section>
