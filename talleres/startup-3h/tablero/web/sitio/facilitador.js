@@ -39,9 +39,24 @@ async function refrescar() {
   document.querySelectorAll("[data-accion]").forEach((b) => (b.disabled = !botones[b.dataset.accion].includes(t.evento.estado)));
 
   $("n-equipos").textContent = t.equipos.length;
+  const { equipos: conIds } = await api("/api/admin/equipos", { pin });
+  pintarEquipos(t.equipos, new Map(conIds.map((e) => [e.id, e.participantes])));
+}
+
+// Lo que el facilitador está escribiendo en cada equipo: sobrevive al refresco cada 4 s
+const borradores = new Map();
+
+function pintarEquipos(equipos, personasPorEquipo) {
   const lista = $("equipos");
-  lista.innerHTML = t.equipos.length ? "" : "<p class='sub'>Aún no hay equipos registrados.</p>";
-  for (const e of t.equipos) {
+  // No redibujar mientras escribe un nombre: perdería el foco
+  if (lista.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
+  lista.innerHTML = equipos.length ? "" : "<p class='sub'>Aún no hay equipos registrados.</p>";
+
+  for (const e of equipos) {
+    const personas = personasPorEquipo.get(e.id) || [];
+    const bloque = document.createElement("div");
+    bloque.className = "bloque-equipo";
+
     const fila = document.createElement("div");
     fila.className = "fila-equipo";
     const avatar = document.createElement("div");
@@ -52,7 +67,7 @@ async function refrescar() {
     const nombre = document.createElement("strong");
     nombre.textContent = e.nombre;
     const detalle = document.createElement("small");
-    detalle.textContent = e.participantes.join(", ");
+    detalle.textContent = `${personas.length} de 6 ${personas.length === 1 ? "persona" : "personas"}`;
     info.append(nombre, detalle);
     const pct = document.createElement("strong");
     pct.textContent = e.enOrbita ? "🪐 100%" : `${Math.round(e.progreso)}%`;
@@ -69,7 +84,69 @@ async function refrescar() {
       }
     };
     fila.append(avatar, info, pct, borrar);
-    lista.append(fila);
+
+    // Participantes: un chip por persona, con × para quitarla
+    const chips = document.createElement("div");
+    chips.className = "chips-personas";
+    for (const p of personas) {
+      const chip = document.createElement("span");
+      chip.className = "chip-persona";
+      chip.textContent = p.nombre;
+      const quitar = document.createElement("button");
+      quitar.type = "button";
+      quitar.textContent = "×";
+      quitar.title = `Quitar a ${p.nombre}`;
+      quitar.setAttribute("aria-label", `Quitar a ${p.nombre} de ${e.nombre}`);
+      quitar.disabled = personas.length <= 1;
+      quitar.onclick = async () => {
+        if (!confirm(`¿Quitar a ${p.nombre} del equipo «${e.nombre}»?`)) return;
+        try {
+          await api(`/api/admin/equipos/${e.id}/participantes/${p.id}`, { metodo: "DELETE", pin });
+          mensaje("msg-equipos", `${p.nombre} salió de ${e.nombre}.`, "exito");
+          refrescar();
+        } catch (err) {
+          mensaje("msg-equipos", err.message);
+        }
+      };
+      chip.append(quitar);
+      chips.append(chip);
+    }
+
+    // Agregar una persona a este equipo
+    const form = document.createElement("form");
+    form.className = "agregar-persona";
+    form.noValidate = true;
+    const entrada = document.createElement("input");
+    entrada.type = "text";
+    entrada.maxLength = 60;
+    entrada.placeholder = personas.length >= 6 ? "Equipo completo (6 personas)" : "Nombre de la persona nueva";
+    entrada.setAttribute("aria-label", `Agregar persona a ${e.nombre}`);
+    entrada.disabled = personas.length >= 6;
+    entrada.value = borradores.get(e.id) || "";
+    entrada.oninput = () => borradores.set(e.id, entrada.value);
+    const boton = document.createElement("button");
+    boton.type = "submit";
+    boton.className = "boton secundario";
+    boton.textContent = "+ Agregar";
+    boton.disabled = personas.length >= 6;
+    form.append(entrada, boton);
+    form.onsubmit = async (ev) => {
+      ev.preventDefault();
+      boton.disabled = true;
+      try {
+        await api(`/api/admin/equipos/${e.id}/participantes`, { metodo: "POST", pin, cuerpo: { nombre: entrada.value } });
+        mensaje("msg-equipos", `${entrada.value.trim()} se unió a ${e.nombre}.`, "exito");
+        borradores.delete(e.id);
+        entrada.blur();
+        await refrescar();
+      } catch (err) {
+        mensaje("msg-equipos", err.message);
+        boton.disabled = false;
+      }
+    };
+
+    bloque.append(fila, chips, form);
+    lista.append(bloque);
   }
 }
 
